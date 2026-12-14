@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>05 Data Acquisition Work | SCST1133 E-Portfolio</title>
+  <meta name="description" content="Artifact 05, Data Acquisition Work: scripts, schema sample, governance decisions, and reflection for SCST1133 Data Engineering Ecosystem.">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('scst1133_theme');
+        var dark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#0A1F19' : '#FFFFFF');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.8/dist/lenis.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body id="top" data-page="artifact" data-root="../">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header topbar">
+    <div class="container">
+      <a class="brand" href="../index.html" aria-label="SCST1133 E-Portfolio home">
+        <span class="brand-logo-plate">
+          <img class="brand-logo" src="../assets/utm-fc-logo.png" width="389" height="130" alt="UTM Faculty of Computing">
+        </span>
+        <span class="brand-label">SCST1133</span>
+      </a>
+      <nav class="header-actions" aria-label="Page controls">
+        <a class="text-link topbar-back" href="../index.html#artifacts">Back to Artifacts</a>
+        <button type="button" class="btn btn--icon theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode">
+          <svg class="lucide icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="lucide icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+        <button type="button" class="btn kbd-btn" data-palette-open aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">&#8984;K<span class="visually-hidden"> Quick jump</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="reading">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../index.html#artifacts"><span aria-hidden="true">&larr;</span><span>Back to Artifacts</span></a>
+    </nav>
+
+    <p class="artifact-kicker">Artifact 05</p>
+    <h1 class="artifact-title">Data Acquisition Work</h1>
+    <p class="status-banner" role="status"><strong>IN PROGRESS</strong> Acquisition scripts, sample schema rows, and final reflection will be added once this deliverable completes.</p>
+
+    <dl class="meta-strip">
+      <dt>Artifact</dt><dd>05, Data Acquisition Work</dd>
+      <dt>Status</dt><dd><span class="status-badge status-badge--pending">In Progress</span></dd>
+      <dt>CLO</dt><dd><ul class="clo-list"><li class="clo">CLO2: Construct</li></ul></dd>
+      <dt>External link</dt><dd><span class="placeholder-text">[Add link to the code repository or dataset source]</span></dd>
+      <dt>Tools used</dt><dd>Code, Dataset, <span class="placeholder-text">[add language, libraries, and tools]</span></dd>
+      <dt>Date / Role</dt><dd><span class="placeholder-text">[Month Year], [Your role, e.g. pipeline developer]</span></dd>
+    </dl>
+
+    <nav class="quick-jump" aria-label="Jump to artifact section">
+      <a href="#making">Evidence</a>
+      <a href="#thinking">Reflection</a>
+      <a href="#credits">Credits</a>
+    </nav>
+
+    <section id="making" class="part" aria-labelledby="making-title">
+      <div class="part-head">
+        <h2 id="making-title">The Making: Evidence &amp; Decisions</h2>
+      </div>
+
+      <div class="gallery breakout">
+        <figure>
+          <pre class="code-block"><code>[Paste the key part of your real acquisition code here.
+Keep it short: the request, the parsing, and where the data is saved.]</code></pre>
+          <figcaption class="placeholder-text">[Caption: what this code does]</figcaption>
+        </figure>
+        <figure>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <caption class="visually-hidden">Sample of acquired data fields</caption>
+              <thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Example</th><th scope="col">Source</th></tr></thead>
+              <tbody>
+                <tr><td>[field]</td><td>[type]</td><td>[real example value]</td><td>[source]</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <figcaption class="placeholder-text">[Caption: a real sample of the data you collected]</figcaption>
+        </figure>
+      </div>
+
+      <div class="breakdown">
+        <div>
+          <h3>Problem &amp; Context</h3>
+          <p class="placeholder-text">[The question the data needed to answer, and why this source.]</p>
+        </div>
+        <div>
+          <h3>Contribution</h3>
+          <p class="placeholder-text">[What you built or ran to acquire, clean, and store the data.]</p>
+        </div>
+        <div>
+          <h3>Technical &amp; Governance Decisions</h3>
+          <p class="placeholder-text">[Choices on format, frequency, cleaning, storage, and any consent or terms-of-use checks.]</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="thinking" class="part reflection" aria-labelledby="thinking-title">
+      <div class="part-head">
+        <h2 id="thinking-title">The Thinking: Connected Reflection</h2>
+      </div>
+      <p data-dimension="contribution"><span class="reflection-label">Contribution &amp; Purpose</span><span class="placeholder-text">[Open with what this artifact is for and the part you played in making it.]</span></p>
+      <p data-dimension="learning"><span class="reflection-label">Learning &amp; Application</span><span class="placeholder-text">[Continue with what you learned and where you applied it, in this course or beyond.]</span></p>
+      <p data-dimension="challenge"><span class="reflection-label">Challenge &amp; Decision</span><span class="placeholder-text">[Describe the hardest moment and the decision you made, including what you weighed up.]</span></p>
+      <p data-dimension="clo"><span class="reflection-label">CLO Evidence</span><span class="placeholder-text">[Explain how this artifact shows CLO2 (Construct), pointing to specific parts of the evidence above.]</span></p>
+      <p data-dimension="next"><span class="reflection-label">Next Improvement</span><span class="placeholder-text">[Close with what you would change next time and why.]</span></p>
+    </section>
+
+    <section id="credits" class="artifact-foot" aria-labelledby="credits-title">
+      <h2 id="credits-title">Source Credits</h2>
+      <ul class="credits">
+        <li class="placeholder-text">[Dataset owner, licence or terms of use, and any code you adapted]</li>
+      </ul>
+      <nav class="pager" aria-label="Artifact navigation">
+        <a class="prev" href="industry-visit.html"><span class="dir">Previous Artifact</span><strong>04 Industry Visit</strong></a>
+        <a class="next" href="presentations.html"><span class="dir">Next Artifact</span><strong>06 Presentations</strong></a>
+      </nav>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-links">
+        <a class="text-link" href="#top"><i data-lucide="arrow-up" aria-hidden="true"></i><span>Back to top</span></a>
+      </div>
+      <button type="button" class="btn" data-print><i data-lucide="printer" aria-hidden="true"></i><span>Print / Save PDF</span></button>
+      <small>SCST1133 Data Engineering Ecosystem, Faculty of Computing, UTM</small>
+    </div>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.8/dist/lenis.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/Flip.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/lucide@1.89.0/dist/umd/lucide.min.js"></script>
+  <script defer src="../js/main.js"></script>
+</body>
+</html>
