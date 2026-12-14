@@ -1616,10 +1616,80 @@ button:disabled, [aria-disabled="true"] {
   gap: 0.375rem;
 }
 
+/* Interactive Learning Journey theme bar (mirrors artifact .quick-jump) */
+.journey-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 2rem;
+}
+
+.journey-jump a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 0.875rem;
+  font: 500 0.8125rem/1 var(--font-mono);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  text-decoration: none;
+  transition: transform 120ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+}
+
+.journey-jump-num {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  transition: color 150ms var(--ease-out);
+}
+
+.journey-jump a:active {
+  transform: scale(0.97);
+}
+
+.journey-jump a[aria-current="true"] {
+  background: var(--accent-fill);
+  color: var(--accent-ink);
+  border-color: var(--accent-fill);
+}
+
+.journey-jump a[aria-current="true"] .journey-jump-num {
+  color: var(--accent-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .journey-jump a:hover:not([aria-current="true"]) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .journey-jump a:hover:not([aria-current="true"]) .journey-jump-num {
+    color: var(--accent);
+  }
+}
+
 .station-meta a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--control-border);
+  text-underline-offset: 0.2em;
+  transition: transform 120ms var(--ease-out), color 150ms var(--ease-out), text-decoration-color 150ms var(--ease-out);
+}
+
+.station-meta a:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .station-meta a:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
 }
 
 /* ---------- Section C: Selected Work & Evidence (Dual-Tier + CLO Flip) ---------- */
@@ -3039,7 +3109,7 @@ button:disabled, [aria-disabled="true"] {
 /* ---------- Touch Coarse Pointer Targets (48px) ---------- */
 
 @media (pointer: coarse) {
-  .btn, .pill, .station-focus-btn, .quick-jump a {
+  .btn, .pill, .station-focus-btn, .quick-jump a, .journey-jump a {
     min-height: 48px;
   }
   .btn--icon {
@@ -3127,7 +3197,7 @@ button:disabled, [aria-disabled="true"] {
   }
 
   .site-nav, .header-actions, .mobile-sheet, .filter-bar, .palette, .lightbox,
-  .lightbox-badge, .quick-jump, .breadcrumb, [data-print], .skip-link,
+  .lightbox-badge, .quick-jump, .journey-jump, .breadcrumb, [data-print], .skip-link,
   .empty-state, .reading-progress, .station-focus-btn, .lifecycle-packet,
   .nav-indicator, .slide-rail {
     display: none !important;

@@ -45,6 +45,7 @@
   let cancelStepLock = resetHashJumpLock;
   let syncRailExternal = () => {};
   let syncArtifactSectionExternal = () => {};
+  let focusJourneyThemeExternal = () => {};
 
   function focusTarget(el) {
     if (!el) return;
@@ -95,6 +96,9 @@
       if (targetSlideIdx >= 0) {
         if (needsRevealSettle) playVisibleGroupsForSlide(targetSlideIdx);
         syncRailExternal(targetSlideIdx);
+        if (hash.startsWith('#theme-')) {
+          focusJourneyThemeExternal(hash.slice(1), { pulse: true });
+        }
       } else if (isArtifact) {
         playVisibleArtifactGroups();
         syncArtifactSectionExternal(hash.slice(1));
@@ -103,37 +107,43 @@
 
     if (lenis && motionEnabled) {
       syncLenisBounds();
-      if (needsRevealSettle) isHashJumping = true;
-      const onTouchInterrupt = () => {
-        hashSettled = true;
-        clearTimeout(hashJumpTimer);
-        hashJumpTimer = null;
-        hashJumpTouchCleanup = null;
-        isHashJumping = false;
-        if (lenis && typeof lenis.stop === 'function' && typeof lenis.start === 'function' && !document.querySelector('dialog[open]')) {
-          lenis.stop();
-          lenis.start();
-        }
-      };
-      window.addEventListener('touchstart', onTouchInterrupt, { passive: true, once: true });
-      hashJumpTouchCleanup = () => window.removeEventListener('touchstart', onTouchInterrupt);
-      hashJumpTimer = setTimeout(finishHashJump, 680);
-      lenis.scrollTo(hash === '#top' ? 0 : target, {
-        offset: hash === '#top' ? 0 : headerOffset(),
-        duration: 0.52,
-        easing: (t) => 1 - Math.pow(1 - t, 3),
-        onComplete: finishHashJump,
-      });
+      if (Math.abs(destY - window.scrollY) <= 2) {
+        finishHashJump();
+      } else {
+        if (needsRevealSettle) isHashJumping = true;
+        const onTouchInterrupt = () => {
+          hashSettled = true;
+          clearTimeout(hashJumpTimer);
+          hashJumpTimer = null;
+          hashJumpTouchCleanup = null;
+          isHashJumping = false;
+          if (lenis && typeof lenis.stop === 'function' && typeof lenis.start === 'function' && !document.querySelector('dialog[open]')) {
+            lenis.stop();
+            lenis.start();
+          }
+        };
+        window.addEventListener('touchstart', onTouchInterrupt, { passive: true, once: true });
+        hashJumpTouchCleanup = () => window.removeEventListener('touchstart', onTouchInterrupt);
+        hashJumpTimer = setTimeout(finishHashJump, 680);
+        lenis.scrollTo(hash === '#top' ? 0 : target, {
+          offset: hash === '#top' ? 0 : headerOffset(),
+          duration: 0.52,
+          easing: (t) => 1 - Math.pow(1 - t, 3),
+          onComplete: finishHashJump,
+        });
+      }
     } else if (target === document.body) {
       window.scrollTo({ top: 0, behavior: motionEnabled ? 'smooth' : 'auto' });
       if (targetSlideIdx >= 0) syncRailExternal(targetSlideIdx);
     } else {
       target.scrollIntoView({ behavior: motionEnabled ? 'smooth' : 'auto', block: 'start' });
       if (targetSlideIdx >= 0) syncRailExternal(targetSlideIdx);
+      if (hash.startsWith('#theme-')) focusJourneyThemeExternal(hash.slice(1), { pulse: false });
+      if (isArtifact) syncArtifactSectionExternal(hash.slice(1));
     }
     try { history.pushState(null, '', hash); } catch (_) {}
     if (target !== document.body) {
-      const heading = target.querySelector('h1, h2') || target;
+      const heading = target.querySelector('h1, h2, h3') || target;
       focusTarget(heading);
     }
     return true;
@@ -585,8 +595,55 @@
     const journeyList = journeyTrack.querySelector('.journey-list');
     let selectedId = null;
 
-    const selectStation = (station) => {
-      const nextId = station && selectedId !== station.id ? station.id : null;
+    let journeyJumpNav = document.querySelector('.journey-jump');
+    if (!journeyJumpNav) {
+      journeyJumpNav = document.createElement('nav');
+      journeyJumpNav.className = 'journey-jump';
+      journeyJumpNav.setAttribute('aria-label', 'Jump to learning journey theme');
+      stations.forEach((station) => {
+        const num = station.dataset.station || '';
+        const title = station.querySelector('h3')?.textContent?.trim() || num;
+        const a = document.createElement('a');
+        a.href = `#${station.id}`;
+        a.dataset.themeJump = station.id;
+        a.innerHTML = `<span class="journey-jump-num">${num}</span><span>${title}</span>`;
+        journeyJumpNav.appendChild(a);
+      });
+      journeyTrack.parentElement?.insertBefore(journeyJumpNav, journeyTrack);
+    }
+    const journeyJumpLinks = [...journeyJumpNav.querySelectorAll('a[data-theme-jump]')];
+
+    const syncJourneyJump = (activeThemeId) => {
+      journeyJumpLinks.forEach((a) => {
+        if (a.dataset.themeJump === activeThemeId) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
+    };
+
+    const pulseStationArrival = (station) => {
+      if (!station || !motionEnabled || !hasGsap) return;
+      const bodyEl = station.querySelector('.station-body');
+      const nodeEl = station.querySelector('.journey-node');
+      if (bodyEl) {
+        gsap.killTweensOf(bodyEl, 'scale');
+        gsap.fromTo(
+          bodyEl,
+          { scale: 0.985 },
+          { scale: 1, duration: 0.34, ease: 'power2.out', overwrite: 'auto', clearProps: 'transform' }
+        );
+      }
+      if (nodeEl) {
+        gsap.killTweensOf(nodeEl, 'scale');
+        gsap.fromTo(
+          nodeEl,
+          { scale: 1.28 },
+          { scale: 1, duration: 0.36, ease: 'power2.out', overwrite: 'auto', clearProps: 'transform' }
+        );
+      }
+    };
+
+    const selectStation = (station, { force = false, pulse = false } = {}) => {
+      const nextId = station && (force || selectedId !== station.id) ? station.id : null;
       selectedId = nextId;
       if (journeyList) journeyList.classList.toggle('has-selection', Boolean(selectedId));
 
@@ -610,12 +667,48 @@
       });
 
       if (selectedId) {
-        const heading = document.getElementById(selectedId)?.querySelector('h3')?.textContent || selectedId;
+        const activeStation = document.getElementById(selectedId);
+        const heading = activeStation?.querySelector('h3')?.textContent || selectedId;
+        syncJourneyJump(selectedId);
+        if (pulse) pulseStationArrival(activeStation);
         statusLive.textContent = `Focused ${heading} theme and linked artifacts`;
       } else {
         statusLive.textContent = 'Theme focus cleared';
       }
     };
+
+    focusJourneyThemeExternal = (themeId, { pulse = true } = {}) => {
+      const targetStation = stations.find((s) => s.id === themeId);
+      if (!targetStation) return;
+      // Ensure the destination station is revealed immediately even if jumped across tall stations.
+      const matchedGroup = activeRevealGroups.find((g) => g.trigger === targetStation);
+      if (matchedGroup && !matchedGroup.revealed) {
+        playGroup(matchedGroup, activeRevealConfig);
+      }
+      selectStation(targetStation, { force: true, pulse });
+    };
+
+    const detectActiveJourneyStation = () => {
+      const headerH = header ? header.offsetHeight : 64;
+      const threshold = headerH + Math.min(220, (window.innerHeight - headerH) * 0.32);
+      let current = stations[0].id;
+      stations.forEach((s) => {
+        if (s.getBoundingClientRect().top <= threshold) current = s.id;
+      });
+      return current;
+    };
+
+    let journeyRaf = false;
+    const onJourneyScroll = () => {
+      if (journeyRaf) return;
+      journeyRaf = true;
+      requestAnimationFrame(() => {
+        journeyRaf = false;
+        syncJourneyJump(detectActiveJourneyStation());
+      });
+    };
+    window.addEventListener('scroll', onJourneyScroll, { passive: true });
+    syncJourneyJump(detectActiveJourneyStation());
 
     stations.forEach((station) => {
       const titleRow = station.querySelector('.station-title');
@@ -1039,6 +1132,7 @@
     '.spec-matrix .skills-col',
     '.spec-matrix .extras',
     '#journey .section-head',
+    '#journey .journey-jump',
     '#journey .station-body',
     '#artifacts .section-head',
     '#artifacts .filter-bar',
@@ -1099,7 +1193,10 @@
     }
 
     const journey = document.getElementById('journey');
-    addGroup(2, journey?.querySelector('.section-head'), () => [journey?.querySelector('.section-head')].filter(Boolean));
+    addGroup(2, journey?.querySelector('.section-head'), () => [
+      journey?.querySelector('.section-head'),
+      journey?.querySelector('.journey-jump'),
+    ].filter(Boolean));
     qsa(journey, '.journey-station').forEach((station) => {
       addGroup(2, station, () => [station.querySelector('.station-body')].filter(Boolean));
     });
