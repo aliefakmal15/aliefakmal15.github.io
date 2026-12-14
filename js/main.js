@@ -612,37 +612,60 @@
       journeyTrack.parentElement?.insertBefore(journeyJumpNav, journeyTrack);
     }
     const journeyJumpLinks = [...journeyJumpNav.querySelectorAll('a[data-theme-jump]')];
+    let journeyIndicator = null;
+    if (journeyJumpLinks.length && hasFlip) {
+      journeyJumpLinks.forEach((a) => {
+        const inner = document.createElement('span');
+        inner.className = 'jump-label';
+        while (a.firstChild) inner.appendChild(a.firstChild);
+        a.appendChild(inner);
+      });
+      journeyIndicator = document.createElement('span');
+      journeyIndicator.className = 'jump-indicator';
+      journeyIndicator.setAttribute('aria-hidden', 'true');
+      journeyJumpLinks[0].prepend(journeyIndicator);
+      journeyJumpNav.classList.add('has-indicator');
+    }
 
+    let lastJourneyJumpId = null;
     const syncJourneyJump = (activeThemeId) => {
+      if (!activeThemeId || activeThemeId === lastJourneyJumpId) return;
+      lastJourneyJumpId = activeThemeId;
+      const targetLink = journeyJumpLinks.find((a) => a.dataset.themeJump === activeThemeId);
+      const state = journeyIndicator && targetLink && motionEnabled && hasFlip ? Flip.getState(journeyIndicator) : null;
       journeyJumpLinks.forEach((a) => {
         if (a.dataset.themeJump === activeThemeId) a.setAttribute('aria-current', 'true');
         else a.removeAttribute('aria-current');
       });
+      if (journeyIndicator && targetLink) {
+        targetLink.prepend(journeyIndicator);
+        if (state) {
+          Flip.from(state, { duration: 0.28, ease: 'power2.inOut', absolute: true, simple: true });
+        }
+      }
     };
 
-    const pulseStationArrival = (station) => {
+    const pulseStationArrival = (station, { skipCardScale = false } = {}) => {
       if (!station || !motionEnabled || !hasGsap) return;
       const bodyEl = station.querySelector('.station-body');
       const nodeEl = station.querySelector('.journey-node');
-      if (bodyEl) {
-        gsap.killTweensOf(bodyEl, 'scale');
+      if (bodyEl && !skipCardScale) {
         gsap.fromTo(
           bodyEl,
-          { scale: 0.985 },
-          { scale: 1, duration: 0.34, ease: 'power2.out', overwrite: 'auto', clearProps: 'transform' }
+          { y: 10, opacity: 0.82 },
+          { y: 0, opacity: 1, duration: 0.42, ease: 'power3.out', overwrite: 'auto', clearProps: 'opacity,transform' }
         );
       }
       if (nodeEl) {
-        gsap.killTweensOf(nodeEl, 'scale');
         gsap.fromTo(
           nodeEl,
-          { scale: 1.28 },
-          { scale: 1, duration: 0.36, ease: 'power2.out', overwrite: 'auto', clearProps: 'transform' }
+          { scale: 1.42 },
+          { scale: 1, duration: 0.44, ease: 'power2.out', overwrite: 'auto', clearProps: 'transform' }
         );
       }
     };
 
-    const selectStation = (station, { force = false, pulse = false } = {}) => {
+    const selectStation = (station, { force = false, pulse = false, skipCardScale = false } = {}) => {
       const nextId = station && (force || selectedId !== station.id) ? station.id : null;
       selectedId = nextId;
       if (journeyList) journeyList.classList.toggle('has-selection', Boolean(selectedId));
@@ -670,7 +693,7 @@
         const activeStation = document.getElementById(selectedId);
         const heading = activeStation?.querySelector('h3')?.textContent || selectedId;
         syncJourneyJump(selectedId);
-        if (pulse) pulseStationArrival(activeStation);
+        if (pulse) pulseStationArrival(activeStation, { skipCardScale });
         statusLive.textContent = `Focused ${heading} theme and linked artifacts`;
       } else {
         statusLive.textContent = 'Theme focus cleared';
@@ -680,12 +703,14 @@
     focusJourneyThemeExternal = (themeId, { pulse = true } = {}) => {
       const targetStation = stations.find((s) => s.id === themeId);
       if (!targetStation) return;
-      // Ensure the destination station is revealed immediately even if jumped across tall stations.
+      // Reveal the destination station cleanly without colliding with arrival scale.
       const matchedGroup = activeRevealGroups.find((g) => g.trigger === targetStation);
+      let justRevealed = false;
       if (matchedGroup && !matchedGroup.revealed) {
         playGroup(matchedGroup, activeRevealConfig);
+        justRevealed = true;
       }
-      selectStation(targetStation, { force: true, pulse });
+      selectStation(targetStation, { force: true, pulse, skipCardScale: justRevealed });
     };
 
     const detectActiveJourneyStation = () => {
@@ -1249,6 +1274,12 @@
   };
 
   const ARTIFACT_REVEAL_SELECTOR = [
+    '.reading .artifact-kicker',
+    '.reading .artifact-title',
+    '.reading .artifact-subtitle',
+    '.reading .status-banner',
+    '.reading .meta-strip',
+    '.reading .quick-jump',
     '.reading .part-head',
     '.reading .talk-poster-card',
     '.reading .talk-content',
@@ -1492,8 +1523,8 @@
     activeArtifactGroups = [];
 
     const cfg = isDesktop
-      ? { y: 22, duration: 0.46, stagger: 0.065 }
-      : { y: 16, duration: 0.38, stagger: 0.055 };
+      ? { y: 30, duration: 0.54, stagger: 0.08 }
+      : { y: 22, duration: 0.44, stagger: 0.065 };
     activeRevealConfig = cfg;
 
     const groups = getArtifactRevealGroups();
@@ -1505,11 +1536,42 @@
       : null;
     const hashLimitY = hashTarget ? hashTarget.getBoundingClientRect().top + window.scrollY + vh : -1;
 
+    // Smooth opening cascade for the artifact header on initial arrival at top of page.
+    if (!hashTarget && window.scrollY < 40 && mainEl) {
+      const heroEls = [
+        mainEl.querySelector('.artifact-kicker'),
+        mainEl.querySelector('.artifact-title'),
+        mainEl.querySelector('.artifact-subtitle'),
+        mainEl.querySelector('.status-banner'),
+        mainEl.querySelector('.meta-strip'),
+        mainEl.querySelector('.quick-jump'),
+      ].filter(Boolean);
+      if (heroEls.length) {
+        gsap.fromTo(
+          heroEls,
+          { opacity: 0, y: 14 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.42,
+            stagger: 0.05,
+            ease: 'power3.out',
+            overwrite: 'auto',
+            clearProps: 'opacity,transform',
+          }
+        );
+      }
+    }
+
     groups.forEach((group) => {
-      // Keep any content already visible in the initial viewport or above a deep-link hash target painted immediately.
+      // Animate elements already near the first screen gently in on arrival instead of leaving a dead gap.
       const rect = group.trigger.getBoundingClientRect();
-      if (rect.top < vh - 24 || (hashLimitY >= 0 && rect.top + window.scrollY <= hashLimitY)) {
+      if (hashLimitY >= 0 && rect.top + window.scrollY <= hashLimitY) {
         group.revealed = true;
+        return;
+      }
+      if (rect.top < vh * 0.96) {
+        playGroup(group, { y: 18, duration: 0.48, stagger: cfg.stagger }, { delay: 0.14 });
         return;
       }
 
@@ -1522,7 +1584,7 @@
 
       const st = ScrollTrigger.create({
         trigger: group.trigger,
-        start: 'top 88%',
+        start: 'top 84%',
         end: 'bottom 8%',
         onEnter: revealOnce,
         onEnterBack: revealOnce,
@@ -1603,11 +1665,39 @@
 
     const railBtns = qsa(railNav, '.slide-rail-btn[data-section-target]');
 
+    let quickIndicator = null;
+    if (jumpLinks.length && hasFlip && !quickJump.classList.contains('has-indicator')) {
+      jumpLinks.forEach((a) => {
+        const inner = document.createElement('span');
+        inner.className = 'jump-label';
+        while (a.firstChild) inner.appendChild(a.firstChild);
+        a.appendChild(inner);
+      });
+      quickIndicator = document.createElement('span');
+      quickIndicator.className = 'jump-indicator';
+      quickIndicator.setAttribute('aria-hidden', 'true');
+      jumpLinks[0].prepend(quickIndicator);
+      quickJump.classList.add('has-indicator');
+    } else if (quickJump.classList.contains('has-indicator')) {
+      quickIndicator = quickJump.querySelector('.jump-indicator');
+    }
+
+    let lastArtifactSectionId = null;
     const setActiveSection = (activeId) => {
+      if (!activeId || activeId === lastArtifactSectionId) return;
+      lastArtifactSectionId = activeId;
+      const targetSec = sections.find((s) => s.id === activeId);
+      const state = quickIndicator && targetSec && motionEnabled && hasFlip ? Flip.getState(quickIndicator) : null;
       sections.forEach(({ id, link }) => {
         if (id === activeId) link.setAttribute('aria-current', 'true');
         else link.removeAttribute('aria-current');
       });
+      if (quickIndicator && targetSec) {
+        targetSec.link.prepend(quickIndicator);
+        if (state) {
+          Flip.from(state, { duration: 0.28, ease: 'power2.inOut', absolute: true, simple: true });
+        }
+      }
       railBtns.forEach((btn) => {
         if (btn.dataset.sectionTarget === activeId) btn.setAttribute('aria-current', 'step');
         else btn.removeAttribute('aria-current');
