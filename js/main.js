@@ -46,6 +46,11 @@
   let syncRailExternal = () => {};
   let syncArtifactSectionExternal = () => {};
   let focusJourneyThemeExternal = () => {};
+  let syncChromaticThemeExternal = () => {};
+  let syncChromaticFilterExternal = () => {};
+  let previewChromaticAuraExternal = () => {};
+  let clearChromaticAuraPreviewExternal = () => {};
+  let syncChromaticScrollExternal = () => {};
 
   function focusTarget(el) {
     if (!el) return;
@@ -177,6 +182,7 @@
       btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
     });
     if (themeMeta) themeMeta.setAttribute('content', dark ? '#0A1F19' : '#FFFFFF');
+    syncChromaticThemeExternal();
   };
 
   themeToggles.forEach((btn) => {
@@ -354,6 +360,9 @@
   const lifecycleEl = document.querySelector('[data-lifecycle]');
   const lifecycleSvg = lifecycleEl ? lifecycleEl.querySelector('[data-lifecycle-svg]') : null;
   const lifecycleCaption = document.getElementById('lifecycle-caption');
+  const lifecycleStack = lifecycleEl ? lifecycleEl.querySelector('[data-lifecycle-stack]') : null;
+  const lifecycleToggle = lifecycleEl ? lifecycleEl.querySelector('[data-lifecycle-toggle]') : null;
+  const lifecycleToggleLabel = lifecycleEl ? lifecycleEl.querySelector('[data-lifecycle-toggle-label]') : null;
   const lifecycleNodes = lifecycleEl ? [...lifecycleEl.querySelectorAll('.lifecycle-node[data-stage]')] : [];
 
   let lifecycleTl = null;
@@ -364,6 +373,53 @@
     const STAGE_SEGS = { '1': ['1'], '2': ['1', '2'], '3': ['2', '3'], '4': ['3'] };
     let pinnedStage = null;
     let hoveredStage = null;
+    let userPausedFlow = false;
+    let isLifecycleInView = true;
+
+    const syncLifecyclePlayback = () => {
+      if (!lifecycleTl) return;
+      const shouldPlay = motionEnabled && !userPausedFlow && isLifecycleInView && !document.hidden;
+      if (shouldPlay) {
+        if (lifecycleTl.paused()) lifecycleTl.play();
+      } else {
+        lifecycleTl.pause();
+      }
+    };
+
+    const syncLifecycleToggleUI = () => {
+      if (!lifecycleToggle) return;
+      lifecycleToggle.setAttribute('aria-pressed', String(userPausedFlow));
+      lifecycleToggle.setAttribute(
+        'aria-label',
+        userPausedFlow ? 'Resume data flow animation' : 'Pause data flow animation'
+      );
+      if (lifecycleToggleLabel) {
+        lifecycleToggleLabel.textContent = userPausedFlow ? 'Play flow' : 'Pause flow';
+      }
+    };
+
+    if (lifecycleToggle) {
+      lifecycleToggle.addEventListener('click', () => {
+        userPausedFlow = !userPausedFlow;
+        syncLifecycleToggleUI();
+        syncLifecyclePlayback();
+      });
+      syncLifecycleToggleUI();
+    }
+
+    if (typeof IntersectionObserver === 'function') {
+      const lcIo = new IntersectionObserver(
+        (entries) => {
+          isLifecycleInView = entries.some((entry) => entry.isIntersecting);
+          if (!isLifecycleInView) clearChromaticAuraPreviewExternal();
+          syncLifecyclePlayback();
+        },
+        { threshold: 0.05 }
+      );
+      lcIo.observe(lifecycleEl);
+    }
+
+    document.addEventListener('visibilitychange', syncLifecyclePlayback);
 
     const syncLifecycle = () => {
       const active = hoveredStage || pinnedStage;
@@ -382,18 +438,36 @@
       }
 
       const activeBtn = active ? lifecycleNodes.find((n) => n.dataset.stage === active) : null;
+      const stageAccent = activeBtn?.dataset.stageAccent || 'cyan';
+      lifecycleEl.dataset.stageAccent = stageAccent;
+
       if (lifecycleCaption) {
         lifecycleCaption.textContent = activeBtn ? activeBtn.dataset.caption : defaultCap;
         lifecycleCaption.classList.toggle('is-active', Boolean(activeBtn));
       }
 
+      if (lifecycleStack) {
+        const rawStack = activeBtn?.dataset.stack || lifecycleStack.dataset.defaultStack || '';
+        const items = rawStack ? rawStack.split('|').map((s) => s.trim()).filter(Boolean) : [];
+        lifecycleStack.innerHTML = '';
+        items.forEach((label) => {
+          const li = document.createElement('li');
+          li.className = 'tag';
+          li.textContent = label;
+          lifecycleStack.appendChild(li);
+        });
+        lifecycleStack.classList.toggle('is-stage-active', Boolean(activeBtn));
+      }
+
+      if (hoveredStage && activeBtn && activeBtn.dataset.stageAccent) {
+        previewChromaticAuraExternal(activeBtn.dataset.stageAccent);
+      } else {
+        clearChromaticAuraPreviewExternal();
+      }
+
       if (lifecycleTl) {
-        if (!motionEnabled) {
-          lifecycleTl.pause();
-        } else {
-          if (lifecycleTl.paused()) lifecycleTl.play();
-          lifecycleTl.timeScale(active ? 0.35 : 1);
-        }
+        lifecycleTl.timeScale(active ? 0.35 : 1);
+        syncLifecyclePlayback();
       }
     };
 
@@ -479,15 +553,25 @@
         lifecycleTl = tl;
       }
       syncLifecycle();
+      syncLifecyclePlayback();
     };
 
     if (typeof ResizeObserver === 'function') {
       let lcTimer = null;
-      const ro = new ResizeObserver(() => {
+      let lastWrapW = 0;
+      let lastWrapH = 0;
+      const stageWrap = lifecycleSvg?.parentElement || lifecycleEl;
+      const ro = new ResizeObserver((entries) => {
+        const cr = entries[0]?.contentRect;
+        const w = cr ? Math.round(cr.width) : 0;
+        const h = cr ? Math.round(cr.height) : 0;
+        if (w === lastWrapW && h === lastWrapH) return;
+        lastWrapW = w;
+        lastWrapH = h;
         clearTimeout(lcTimer);
         lcTimer = setTimeout(buildLifecycleConnectors, 120);
       });
-      ro.observe(lifecycleEl);
+      ro.observe(stageWrap);
     }
   }
 
@@ -870,6 +954,7 @@
 
     if (filterEmpty) filterEmpty.hidden = totalShown > 0;
     if (filterStatus) filterStatus.textContent = `${totalShown} artifact${totalShown === 1 ? '' : 's'} shown`;
+    syncChromaticFilterExternal(f);
 
     if (itemState) {
       activeFlip = Flip.from(itemState, {
@@ -1155,6 +1240,7 @@
     '#lifecycle .lifecycle-head',
     '#lifecycle .lifecycle-node',
     '.spec-matrix .skills-col',
+    '.spec-matrix .showcase-card',
     '.spec-matrix .extras',
     '#journey .section-head',
     '#journey .journey-jump',
@@ -1201,6 +1287,7 @@
         slide02?.querySelector('.lifecycle-head'),
         ...qsa(slide02, '.lifecycle-node'),
         ...qsa(slide02, '.skills-col'),
+        ...qsa(slide02, '.showcase-card'),
         slide02?.querySelector('.extras'),
       ].filter(Boolean));
     } else {
@@ -1213,6 +1300,7 @@
       const specMatrix = document.querySelector('.spec-matrix');
       addGroup(1, specMatrix, () => [
         ...qsa(specMatrix, '.skills-col'),
+        ...qsa(specMatrix, '.showcase-card'),
         specMatrix?.querySelector('.extras'),
       ].filter(Boolean));
     }
@@ -2075,6 +2163,518 @@
     };
   };
 
+  /* ---------- 9B. Chromatic Chapter Engine, Kinetic Hero Name & Spring Spotlight Tilt ---------- */
+  const VALID_CHAPTERS = ['emerald', 'cyan', 'amber', 'copper', 'indigo'];
+  const CLO_CHAPTER_MAP = { all: 'copper', clo1: 'cyan', clo2: 'emerald', clo3: 'amber' };
+
+  const mountChromaticEngine = () => {
+    let auraRoot = document.querySelector('.chromatic-aura');
+    if (!auraRoot) {
+      auraRoot = document.createElement('div');
+      auraRoot.className = 'chromatic-aura';
+      auraRoot.setAttribute('aria-hidden', 'true');
+      auraRoot.innerHTML = VALID_CHAPTERS
+        .map((key) => `<span class="chromatic-aura-layer" data-aura="${key}"></span>`)
+        .join('');
+      document.body.prepend(auraRoot);
+    }
+
+    const auraLayers = Object.fromEntries(
+      VALID_CHAPTERS.map((key) => [key, auraRoot.querySelector(`[data-aura="${key}"]`)])
+    );
+
+    const slides = isHome ? [...document.querySelectorAll('[data-slide][data-chapter]')] : [];
+    const artifactsSlide = document.getElementById('artifacts');
+    let artifactsFilterChapter = CLO_CHAPTER_MAP[initialClo || 'all'] || 'copper';
+    let previewChapter = null;
+    let lastWeights = { [document.documentElement.dataset.chapter || 'emerald']: 1 };
+    let rafPending = false;
+
+    const getAuraMax = () => (isDarkActive() ? 0.16 : 0.085);
+
+    const setRootChapter = (key) => {
+      if (!VALID_CHAPTERS.includes(key)) return;
+      if (document.documentElement.dataset.chapter !== key) {
+        document.documentElement.dataset.chapter = key;
+      }
+    };
+
+    const paintWeights = (weights, { scrub = false } = {}) => {
+      const max = getAuraMax();
+      auraRoot.classList.toggle('is-scrubbing', Boolean(scrub && motionEnabled && !previewChapter));
+      VALID_CHAPTERS.forEach((key) => {
+        const layer = auraLayers[key];
+        if (!layer) return;
+        const w = previewChapter ? (key === previewChapter ? 1 : 0) : (weights[key] || 0);
+        layer.style.opacity = (w * max).toFixed(4);
+      });
+    };
+
+    const effectiveSlideChapter = (slide) => {
+      if (slide === artifactsSlide) return artifactsFilterChapter;
+      const ch = slide?.dataset.chapter;
+      return VALID_CHAPTERS.includes(ch) ? ch : 'emerald';
+    };
+
+    const syncFromScroll = () => {
+      if (!isHome || !slides.length) {
+        const ch = VALID_CHAPTERS.includes(document.documentElement.dataset.chapter)
+          ? document.documentElement.dataset.chapter
+          : 'emerald';
+        lastWeights = { [ch]: 1 };
+        paintWeights(lastWeights, { scrub: false });
+        return;
+      }
+
+      const headerH = header ? header.offsetHeight : 64;
+      const availH = Math.max(240, window.innerHeight - headerH);
+      const anchorY = headerH + Math.max(120, availH * 0.42);
+      const band = Math.min(260, Math.max(140, availH * 0.3));
+      const halfBand = band / 2;
+      const rects = slides.map((s) => s.getBoundingClientRect());
+
+      let activeIdx = 0;
+      for (let i = 0; i < rects.length; i += 1) {
+        if (rects[i].top <= anchorY) activeIdx = i;
+      }
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) {
+        activeIdx = slides.length - 1;
+      }
+
+      const dominantChapter = effectiveSlideChapter(slides[activeIdx]);
+      const weights = {};
+
+      if (!motionEnabled) {
+        weights[dominantChapter] = 1;
+      } else {
+        const nextRect = rects[activeIdx + 1];
+        const prevRect = rects[activeIdx - 1];
+        const distToNext = nextRect ? nextRect.top - anchorY : Infinity;
+        const distFromTop = activeIdx > 0 ? anchorY - rects[activeIdx].top : Infinity;
+
+        if (nextRect && distToNext >= 0 && distToNext < halfBand) {
+          const t = (halfBand - distToNext) / band;
+          const nextCh = effectiveSlideChapter(slides[activeIdx + 1]);
+          weights[dominantChapter] = (weights[dominantChapter] || 0) + (1 - t);
+          weights[nextCh] = (weights[nextCh] || 0) + t;
+        } else if (prevRect && distFromTop >= 0 && distFromTop < halfBand) {
+          const t = (halfBand - distFromTop) / band;
+          const prevCh = effectiveSlideChapter(slides[activeIdx - 1]);
+          weights[dominantChapter] = (weights[dominantChapter] || 0) + (1 - t);
+          weights[prevCh] = (weights[prevCh] || 0) + t;
+        } else {
+          weights[dominantChapter] = 1;
+        }
+      }
+
+      lastWeights = weights;
+      setRootChapter(dominantChapter);
+      paintWeights(weights, { scrub: motionEnabled });
+    };
+
+    const scheduleScrollSync = () => {
+      if (rafPending) return;
+      rafPending = true;
+      requestAnimationFrame(() => {
+        rafPending = false;
+        syncFromScroll();
+      });
+    };
+
+    syncChromaticThemeExternal = () => {
+      paintWeights(lastWeights, { scrub: false });
+    };
+
+    syncChromaticFilterExternal = (filterKey) => {
+      artifactsFilterChapter = CLO_CHAPTER_MAP[filterKey] || 'copper';
+      previewChapter = null;
+      syncFromScroll();
+    };
+
+    previewChromaticAuraExternal = (chapterKey) => {
+      if (!VALID_CHAPTERS.includes(chapterKey)) return;
+      if (previewChapter === chapterKey) return;
+      previewChapter = chapterKey;
+      paintWeights(lastWeights, { scrub: false });
+    };
+
+    clearChromaticAuraPreviewExternal = () => {
+      if (!previewChapter) return;
+      previewChapter = null;
+      paintWeights(lastWeights, { scrub: false });
+    };
+
+    syncChromaticScrollExternal = syncFromScroll;
+
+    window.addEventListener('scroll', scheduleScrollSync, { passive: true });
+    window.addEventListener('resize', scheduleScrollSync, { passive: true });
+    syncFromScroll();
+
+    return () => {
+      window.removeEventListener('scroll', scheduleScrollSync);
+      window.removeEventListener('resize', scheduleScrollSync);
+      previewChapter = null;
+    };
+  };
+
+  const mountKineticHeroName = () => {
+    if (!isHome || !motionEnabled) return () => {};
+    const titleEl = document.getElementById('profile-title');
+    const wrapEl = titleEl?.closest('.name-kinetic-wrap');
+    if (!titleEl || !wrapEl) return () => {};
+
+    const originalText = titleEl.textContent.trim();
+    if (!originalText) return () => {};
+
+    titleEl.setAttribute('aria-label', originalText);
+    const frag = document.createDocumentFragment();
+    const tokens = originalText.split(/(\s+)/);
+    const words = [];
+    const chars = [];
+
+    tokens.forEach((tok) => {
+      if (/^\s+$/.test(tok)) {
+        frag.appendChild(document.createTextNode(tok));
+        return;
+      }
+      const wordSpan = document.createElement('span');
+      wordSpan.className = 'name-word';
+      wordSpan.setAttribute('aria-hidden', 'true');
+      [...tok].forEach((ch) => {
+        const chSpan = document.createElement('span');
+        chSpan.className = 'name-char';
+        chSpan.textContent = ch;
+        wordSpan.appendChild(chSpan);
+        chars.push({ el: chSpan, y: 0, vy: 0, s: 1, vs: 0, cx: 0, cy: 0, lit: false });
+      });
+      words.push({ el: wordSpan, left: 0, bottom: 0, width: 0 });
+      frag.appendChild(wordSpan);
+    });
+
+    titleEl.textContent = '';
+    titleEl.appendChild(frag);
+
+    const traceEl = document.createElement('span');
+    traceEl.className = 'name-trace';
+    traceEl.setAttribute('aria-hidden', 'true');
+    wrapEl.appendChild(traceEl);
+
+    // LCP-safe arrival wave: never hides the h1, sweeps a crisp vertical settle across characters.
+    let arrivalTween = null;
+    if (hasGsap && chars.length) {
+      arrivalTween = gsap.fromTo(
+        chars.map((c) => c.el),
+        { y: 5 },
+        { y: 0, duration: 0.48, stagger: 0.012, ease: 'power3.out', clearProps: 'transform' }
+      );
+    }
+
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (!finePointer) {
+      return () => {
+        if (arrivalTween) arrivalTween.kill();
+        traceEl.remove();
+        titleEl.removeAttribute('aria-label');
+        titleEl.textContent = originalText;
+      };
+    }
+
+    let metricsDirty = true;
+    let ptrActive = false;
+    let ptrX = 0;
+    let ptrY = 0;
+    let rafId = null;
+    let lastTraceBottom = null;
+
+    const measureMetrics = () => {
+      const wrapRect = wrapEl.getBoundingClientRect();
+      chars.forEach((c) => {
+        const r = c.el.getBoundingClientRect();
+        c.cx = r.left + r.width / 2;
+        c.cy = r.top + r.height / 2;
+      });
+      words.forEach((w) => {
+        const r = w.el.getBoundingClientRect();
+        w.left = r.left - wrapRect.left;
+        w.bottom = r.bottom - wrapRect.top;
+        w.width = Math.max(8, r.width);
+      });
+      metricsDirty = false;
+    };
+
+    const invalidateMetrics = () => { metricsDirty = true; };
+
+    const updateWordTrace = (targetWord) => {
+      if (!targetWord) {
+        traceEl.style.opacity = '0';
+        lastTraceBottom = null;
+        return;
+      }
+      const wordMetric = words.find((w) => w.el === targetWord);
+      if (!wordMetric) return;
+      const yPos = Math.round(wordMetric.bottom + 2);
+      const xPos = Math.round(wordMetric.left);
+      const wPx = Math.round(wordMetric.width);
+      const jumpedLine = lastTraceBottom !== null && Math.abs(wordMetric.bottom - lastTraceBottom) >= 6;
+      lastTraceBottom = wordMetric.bottom;
+
+      if (jumpedLine) {
+        traceEl.classList.add('is-snapping');
+        traceEl.style.opacity = '1';
+        traceEl.style.transform = `translate3d(${xPos}px, ${yPos}px, 0) scaleX(${Math.max(8, Math.round(wPx * 0.35))})`;
+        void traceEl.offsetWidth;
+        traceEl.classList.remove('is-snapping');
+      }
+      traceEl.style.opacity = '1';
+      traceEl.style.transform = `translate3d(${xPos}px, ${yPos}px, 0) scaleX(${wPx})`;
+    };
+
+    const STIFFNESS = 0.2;
+    const DAMPING = 0.74;
+    const SIGMA_SQ_2 = 2 * 44 * 44;
+
+    const tick = () => {
+      let moving = false;
+      for (let i = 0; i < chars.length; i += 1) {
+        const c = chars[i];
+        let targetY = 0;
+        let targetS = 1;
+        let shouldLit = false;
+
+        if (ptrActive) {
+          const dx = ptrX - c.cx;
+          const dy = ptrY - c.cy;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < 92 * 92) {
+            const g = Math.exp(-distSq / SIGMA_SQ_2);
+            targetY = -5 * g;
+            targetS = 1 + 0.05 * g;
+            shouldLit = g > 0.34;
+          }
+        }
+
+        c.vy = (c.vy + (targetY - c.y) * STIFFNESS) * DAMPING;
+        c.y += c.vy;
+        c.vs = (c.vs + (targetS - c.s) * STIFFNESS) * DAMPING;
+        c.s += c.vs;
+
+        if (c.lit !== shouldLit) {
+          c.lit = shouldLit;
+          c.el.classList.toggle('is-lit', shouldLit);
+        }
+
+        const settled = !ptrActive && Math.abs(c.y) < 0.02 && Math.abs(c.vy) < 0.02 && Math.abs(c.s - 1) < 0.002 && Math.abs(c.vs) < 0.002;
+        if (settled) {
+          if (c.y !== 0 || c.s !== 1) {
+            c.y = 0;
+            c.vy = 0;
+            c.s = 1;
+            c.vs = 0;
+            c.el.style.transform = '';
+          }
+        } else {
+          moving = true;
+          c.el.style.transform = `translate3d(0, ${c.y.toFixed(2)}px, 0) scale(${c.s.toFixed(3)})`;
+        }
+      }
+
+      if (moving || ptrActive) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = null;
+      }
+    };
+
+    const wakeLoop = () => {
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    };
+
+    const onPointerEnter = (e) => {
+      if (arrivalTween) {
+        arrivalTween.progress(1).kill();
+        arrivalTween = null;
+      }
+      measureMetrics();
+      ptrActive = true;
+      ptrX = e.clientX;
+      ptrY = e.clientY;
+      updateWordTrace(e.target.closest?.('.name-word'));
+      wakeLoop();
+    };
+
+    const onPointerMove = (e) => {
+      if (metricsDirty) measureMetrics();
+      ptrActive = true;
+      ptrX = e.clientX;
+      ptrY = e.clientY;
+      const word = e.target.closest?.('.name-word');
+      if (word) updateWordTrace(word);
+      wakeLoop();
+    };
+
+    const onPointerLeave = () => {
+      ptrActive = false;
+      updateWordTrace(null);
+      wakeLoop();
+    };
+
+    titleEl.addEventListener('pointerenter', onPointerEnter);
+    titleEl.addEventListener('pointermove', onPointerMove);
+    titleEl.addEventListener('pointerleave', onPointerLeave);
+    window.addEventListener('resize', invalidateMetrics, { passive: true });
+    window.addEventListener('scroll', invalidateMetrics, { passive: true });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(invalidateMetrics);
+    }
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      if (arrivalTween) arrivalTween.kill();
+      titleEl.removeEventListener('pointerenter', onPointerEnter);
+      titleEl.removeEventListener('pointermove', onPointerMove);
+      titleEl.removeEventListener('pointerleave', onPointerLeave);
+      window.removeEventListener('resize', invalidateMetrics);
+      window.removeEventListener('scroll', invalidateMetrics);
+      traceEl.remove();
+      titleEl.removeAttribute('aria-label');
+      titleEl.textContent = originalText;
+    };
+  };
+
+  const mountSpotlightTilt = () => {
+    if (!motionEnabled || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      return () => {};
+    }
+    const items = [...document.querySelectorAll('[data-spotlight]')];
+    if (!items.length) return () => {};
+
+    const STIFFNESS = 0.16;
+    const DAMPING = 0.76;
+    const activeSet = new Set();
+    let rafId = null;
+    const cleanups = [];
+
+    const tick = () => {
+      activeSet.forEach((st) => {
+        st.vrx = (st.vrx + (st.targetRx - st.rx) * STIFFNESS) * DAMPING;
+        st.vry = (st.vry + (st.targetRy - st.ry) * STIFFNESS) * DAMPING;
+        st.rx += st.vrx;
+        st.ry += st.vry;
+
+        const done =
+          !st.hovering &&
+          Math.abs(st.rx) < 0.015 &&
+          Math.abs(st.ry) < 0.015 &&
+          Math.abs(st.vrx) < 0.015 &&
+          Math.abs(st.vry) < 0.015;
+
+        if (done) {
+          st.rx = 0;
+          st.ry = 0;
+          st.vrx = 0;
+          st.vry = 0;
+          st.el.style.transform = '';
+          st.el.style.willChange = '';
+          activeSet.delete(st);
+        } else if (st.maxDeg > 0) {
+          st.el.style.transform = `perspective(900px) rotateX(${st.rx.toFixed(2)}deg) rotateY(${st.ry.toFixed(2)}deg)`;
+        }
+      });
+
+      if (activeSet.size > 0) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = null;
+      }
+    };
+
+    const wake = () => {
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    };
+
+    items.forEach((el) => {
+      const maxDeg = Number.parseFloat(el.dataset.tilt || '0') || 0;
+      const accent = el.dataset.cardAccent || '';
+      const st = { el, maxDeg, hovering: false, rx: 0, ry: 0, vrx: 0, vry: 0, targetRx: 0, targetRy: 0 };
+
+      const updatePointer = (e) => {
+        const rect = el.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        el.style.setProperty('--spot-x', `${px.toFixed(1)}px`);
+        el.style.setProperty('--spot-y', `${py.toFixed(1)}px`);
+        if (maxDeg > 0) {
+          const nx = Math.max(-1, Math.min(1, (px / rect.width - 0.5) * 2));
+          const ny = Math.max(-1, Math.min(1, (py / rect.height - 0.5) * 2));
+          st.targetRy = nx * maxDeg;
+          st.targetRx = -ny * maxDeg;
+          activeSet.add(st);
+          wake();
+        }
+      };
+
+      const onEnter = (e) => {
+        st.hovering = true;
+        el.classList.add('is-spotlit');
+        if (maxDeg > 0) el.style.willChange = 'transform';
+        if (accent) previewChromaticAuraExternal(accent);
+        updatePointer(e);
+      };
+
+      const onMove = (e) => {
+        if (!st.hovering) return;
+        updatePointer(e);
+      };
+
+      const onLeave = () => {
+        st.hovering = false;
+        st.targetRx = 0;
+        st.targetRy = 0;
+        el.classList.remove('is-spotlit');
+        if (accent) clearChromaticAuraPreviewExternal();
+        if (maxDeg > 0) {
+          activeSet.add(st);
+          wake();
+        }
+      };
+
+      const onFocusIn = () => {
+        if (accent) previewChromaticAuraExternal(accent);
+      };
+
+      const onFocusOut = (e) => {
+        if (accent && !el.contains(e.relatedTarget)) clearChromaticAuraPreviewExternal();
+      };
+
+      el.addEventListener('pointerenter', onEnter);
+      el.addEventListener('pointermove', onMove);
+      el.addEventListener('pointerleave', onLeave);
+      el.addEventListener('focusin', onFocusIn);
+      el.addEventListener('focusout', onFocusOut);
+
+      cleanups.push(() => {
+        el.removeEventListener('pointerenter', onEnter);
+        el.removeEventListener('pointermove', onMove);
+        el.removeEventListener('pointerleave', onLeave);
+        el.removeEventListener('focusin', onFocusIn);
+        el.removeEventListener('focusout', onFocusOut);
+        el.classList.remove('is-spotlit');
+        el.style.transform = '';
+        el.style.willChange = '';
+        el.style.removeProperty('--spot-x');
+        el.style.removeProperty('--spot-y');
+      });
+    });
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      activeSet.clear();
+      cleanups.forEach((off) => off());
+      clearChromaticAuraPreviewExternal();
+    };
+  };
+
   if (hasGsap) {
     const mm = gsap.matchMedia();
 
@@ -2110,12 +2710,18 @@
         updateProgressInstant();
       }
 
+      const teardownChromatic = mountChromaticEngine();
+      const teardownKineticName = mountKineticHeroName();
+      const teardownSpotlight = mountSpotlightTilt();
       buildLifecycleConnectors();
       mountJourneyRail();
       const teardownArtifactTracker = isArtifact ? mountArtifactSectionTracker() : () => {};
 
       return () => {
         motionEnabled = false;
+        teardownSpotlight();
+        teardownKineticName();
+        teardownChromatic();
         teardownArtifactTracker();
         clearJourneyTriggers();
         if (lifecycleTl) { lifecycleTl.kill(); lifecycleTl = null; }
@@ -2148,17 +2754,20 @@
     mm.add('(prefers-reduced-motion: reduce)', () => {
       motionEnabled = false;
       clearAllRevealProps();
+      const teardownChromatic = mountChromaticEngine();
       buildLifecycleConnectors();
       mountJourneyRail();
       const teardownArtifactTracker = isArtifact ? mountArtifactSectionTracker() : () => {};
       window.addEventListener('scroll', updateProgressInstant, { passive: true });
       updateProgressInstant();
       return () => {
+        teardownChromatic();
         teardownArtifactTracker();
         window.removeEventListener('scroll', updateProgressInstant);
       };
     });
   } else {
+    mountChromaticEngine();
     buildLifecycleConnectors();
     mountJourneyRail();
     if (isArtifact) mountArtifactSectionTracker();
@@ -2171,6 +2780,7 @@
       syncNavIndicator();
       buildLifecycleConnectors();
       mountJourneyRail();
+      syncChromaticScrollExternal();
       if (hasST) ScrollTrigger.refresh();
     });
   }
@@ -2201,6 +2811,7 @@
       if (hasST) ScrollTrigger.refresh();
       syncLenisBounds();
       updateProgressInstant();
+      syncChromaticScrollExternal();
     });
   });
 
@@ -2215,6 +2826,7 @@
       if (hasST) ScrollTrigger.refresh();
       syncLenisBounds();
       updateProgressInstant();
+      syncChromaticScrollExternal();
     });
   });
 
@@ -2248,11 +2860,26 @@
     window.lucide.createIcons({ attrs: { 'stroke-width': '1.5' } });
   }
 
-  // Lightweight runtime self-check: catches broken anchors or invalid CLO tags silently unless violated.
+  // Lightweight runtime self-check: catches invalid CLO tags, chapter tokens, or rubric regressions silently unless violated.
   artifactItems.forEach((el) => {
     const tags = (el.dataset.clo || '').toLowerCase().split(/\s+/).filter(Boolean);
     if (!tags.length || tags.some((t) => !VALID_FILTERS.includes(t))) {
       console.error('[SCST1133 self-check] Invalid data-clo:', el.dataset.clo);
+    }
+  });
+  const rootChapter = document.documentElement.dataset.chapter;
+  if (rootChapter && !VALID_CHAPTERS.includes(rootChapter)) {
+    console.error('[SCST1133 self-check] Invalid html data-chapter:', rootChapter);
+  }
+  document.querySelectorAll('[data-card-accent], [data-stage-accent]').forEach((el) => {
+    const key = el.dataset.cardAccent || el.dataset.stageAccent;
+    if (key && !VALID_CHAPTERS.includes(key)) {
+      console.error('[SCST1133 self-check] Invalid accent key:', key);
+    }
+  });
+  document.querySelectorAll('img[src*="utm-fc-logo.png"]').forEach((img) => {
+    if (img.closest('[data-tilt]')) {
+      console.error('[SCST1133 self-check] utm-fc-logo must not sit inside a tilting container');
     }
   });
 })();

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-chapter="emerald">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.8/dist/lenis.css">
-  <link rel="stylesheet" href="css/style.css?v=20261215-4">
+  <link rel="stylesheet" href="css/style.css?v=20261215-5">
 </head>
 <body id="top" data-page="home" data-root="">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -89,12 +89,14 @@
 
   <main id="main">
     <!-- ===================== A1. Hero Dimensional Title Block ===================== -->
-    <section id="profile" class="hero" data-slide="01" data-slide-label="Profile" aria-labelledby="profile-title">
+    <section id="profile" class="hero" data-slide="01" data-slide-label="Profile" data-chapter="emerald" aria-labelledby="profile-title">
       <div class="container">
         <div class="hero-grid">
           <div class="title-block">
             <div class="tb-main">
-              <h1 id="profile-title">Muhammad Alief Akmal Shah bin Mahzan</h1>
+              <div class="name-kinetic-wrap">
+                <h1 id="profile-title">Muhammad Alief Akmal Shah bin Mahzan</h1>
+              </div>
               <p class="hero-role">Data Engineering Student, Faculty of Computing, UTM</p>
               <p class="hero-summary">I am a first-year Data Engineering undergraduate at Universiti Teknologi Malaysia (UTM), having completed my Foundation in Engineering at UiTM with a 4.00 CGPA. My coursework and projects focus on software development and data analysis, including course data pipelines and Skilytics, a reskilling web application developed for SDC Hackathon 2026. This portfolio brings together my learning progress, coursework evidence, and reflections for SCST1133.</p>
               <div class="hero-actions">
@@ -105,21 +107,21 @@
 
             <ul class="tb-clos" aria-label="Course learning outcomes">
               <li>
-                <span class="spec-key">CLO1</span>
+                <span class="spec-key spec-key--clo1">CLO1</span>
                 <span class="clo-verb">Explain</span> basic concepts of information technology and their role in supporting data-driven systems through systems thinking.
               </li>
               <li>
-                <span class="spec-key">CLO2</span>
+                <span class="spec-key spec-key--clo2">CLO2</span>
                 <span class="clo-verb">Construct</span> a basic data engineering lifecycle by applying appropriate technologies, best practices and industry standards.
               </li>
               <li>
-                <span class="spec-key">CLO3</span>
+                <span class="spec-key spec-key--clo3">CLO3</span>
                 <span class="clo-verb">Develop</span> a prototype that addresses the data engineering ecosystem by applying the data engineering lifecycle while demonstrating ethical principles and professional responsibilities.
               </li>
             </ul>
           </div>
 
-          <aside class="portrait-plate" aria-label="Student profile dossier">
+          <aside class="portrait-plate" data-spotlight data-tilt="2.8" data-card-accent="emerald" aria-label="Student profile dossier">
             <img class="hero-photo" src="assets/profile.webp" width="853" height="1280" alt="Portrait of Muhammad Alief Akmal Shah bin Mahzan" fetchpriority="high">
             <dl class="plate-meta">
               <dt>Programme</dt>
@@ -135,7 +137,7 @@
       </div>
     </section>
 
-    <div class="slide-group" data-slide="02" data-slide-label="Lifecycle &amp; Skills">
+    <div class="slide-group" data-slide="02" data-slide-label="Lifecycle &amp; Skills" data-chapter="cyan">
       <!-- ===================== A2. Interactive Data Engineering Lifecycle Schematic ===================== -->
       <section id="lifecycle" class="lifecycle-band" aria-labelledby="lifecycle-title">
       <div class="container">
@@ -144,28 +146,41 @@
             <div class="lifecycle-title-group">
               <h2 id="lifecycle-title">Data Engineering Lifecycle</h2>
               <p id="lifecycle-caption" class="lifecycle-caption" data-default="Stages 01 to 04: select or hover over any stage to view its scope." aria-live="polite">Stages 01 to 04: select or hover over any stage to view its scope.</p>
+              <ul class="lifecycle-stack tag-list" data-lifecycle-stack data-default-stack="APIs &amp; Feeds|Storage &amp; SQL|ETL &amp; Cleaning|Serving &amp; Ethics" aria-label="Lifecycle stage technologies">
+                <li class="tag">APIs &amp; Feeds</li>
+                <li class="tag">Storage &amp; SQL</li>
+                <li class="tag">ETL &amp; Cleaning</li>
+                <li class="tag">Serving &amp; Ethics</li>
+              </ul>
+            </div>
+            <div class="lifecycle-head-actions">
+              <button type="button" class="btn btn--sm lifecycle-flow-toggle" data-lifecycle-toggle aria-pressed="false" aria-label="Pause data flow animation">
+                <svg class="lucide icon-pause" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                <svg class="lucide icon-play" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                <span data-lifecycle-toggle-label>Pause flow</span>
+              </button>
             </div>
           </div>
 
           <div class="lifecycle-stage-wrap">
             <svg class="lifecycle-svg" data-lifecycle-svg aria-hidden="true" focusable="false"></svg>
             <div class="lifecycle-stage-grid" role="group" aria-label="Lifecycle stages">
-              <button type="button" class="lifecycle-node" data-stage="1" data-caption="01 Ingest: APIs, web scraping, CSV and JSON extraction, and schema validation." aria-pressed="false">
+              <button type="button" class="lifecycle-node" data-stage="1" data-stage-accent="cyan" data-stack="APIs|GeoRSS XML/JSON|Event Queue|Schema Checks" data-caption="01 Ingest: APIs, web scraping, CSV and JSON extraction, and schema validation." aria-pressed="false">
                 <span class="lifecycle-node-idx">01</span>
                 <span class="lifecycle-node-name">Ingest</span>
                 <span class="lifecycle-node-sub">Source extraction</span>
               </button>
-              <button type="button" class="lifecycle-node" data-stage="2" data-caption="02 Store: relational SQL databases, object storage, data lakes, and warehouses." aria-pressed="false">
+              <button type="button" class="lifecycle-node" data-stage="2" data-stage-accent="emerald" data-stack="Redis Cluster|Cloud Storage|BigQuery|Relational SQL" data-caption="02 Store: relational SQL databases, object storage, data lakes, and warehouses." aria-pressed="false">
                 <span class="lifecycle-node-idx">02</span>
                 <span class="lifecycle-node-name">Store</span>
                 <span class="lifecycle-node-sub">Structured persistence</span>
               </button>
-              <button type="button" class="lifecycle-node" data-stage="3" data-caption="03 Transform: cleaning, normalisation, and ETL or ELT pipelines in SQL and Python." aria-pressed="false">
+              <button type="button" class="lifecycle-node" data-stage="3" data-stage-accent="amber" data-stack="Python ETL|SQL Modelling|Cleaning|Normalisation" data-caption="03 Transform: cleaning, normalisation, and ETL or ELT pipelines in SQL and Python." aria-pressed="false">
                 <span class="lifecycle-node-idx">03</span>
                 <span class="lifecycle-node-name">Transform</span>
                 <span class="lifecycle-node-sub">Modelling &amp; cleaning</span>
               </button>
-              <button type="button" class="lifecycle-node" data-stage="4" data-caption="04 Serve &amp; Govern: dashboards, machine learning features, lineage, privacy, and ethics." aria-pressed="false">
+              <button type="button" class="lifecycle-node" data-stage="4" data-stage-accent="indigo" data-stack="Live Map|Waze for Cities|Lineage|Privacy &amp; Ethics" data-caption="04 Serve &amp; Govern: dashboards, machine learning features, lineage, privacy, and ethics." aria-pressed="false">
                 <span class="lifecycle-node-idx">04</span>
                 <span class="lifecycle-node-name">Serve &amp; Govern</span>
                 <span class="lifecycle-node-sub">Delivery &amp; ethics</span>
@@ -210,11 +225,64 @@
           </div>
         </div>
 
+        <div class="showcase-strip" aria-label="Featured hackathon project and milestones">
+          <article class="showcase-card showcase-card--project" data-spotlight data-tilt="4" data-card-accent="cyan">
+            <div class="showcase-media">
+              <img class="showcase-cover" src="assets/evidence/sdc-hackathon-2026.png" width="1200" height="630" alt="SDC Hackathon 2026 cover: Build AI That Matters, 19 October to 1 November 2026" loading="lazy">
+            </div>
+            <div class="showcase-body">
+              <div class="showcase-head">
+                <h3>Skilytics</h3>
+                <span class="mono showcase-meta">SDC Hackathon 2026</span>
+              </div>
+              <p class="showcase-desc">An AI reskilling tool for Malaysia that matches a user's skills and interests to job roles and identifies skill gaps. Recommends free, low-cost, and HRD Corp learning pathways using DOSM and Anthropic Economic Index labour data.</p>
+              <div class="showcase-links">
+                <a class="text-link" href="https://skilytics.vercel.app/" rel="noopener" target="_blank"><span>Open Skilytics App</span><i data-lucide="external-link" aria-hidden="true"></i></a>
+                <a class="text-link" href="https://sdchack.my/" rel="noopener" target="_blank"><span>SDC Hackathon 2026</span><i data-lucide="external-link" aria-hidden="true"></i></a>
+              </div>
+            </div>
+          </article>
+
+          <article class="showcase-card showcase-card--milestones" data-spotlight data-tilt="3.5" data-card-accent="amber">
+            <div class="showcase-head">
+              <h3>Education &amp; Milestones</h3>
+              <span class="mono showcase-meta">2020 to Present</span>
+            </div>
+            <ol class="milestone-list">
+              <li>
+                <span class="mono milestone-period">2026 to Present</span>
+                <strong>Universiti Teknologi Malaysia (UTM)</strong>
+                <span class="milestone-detail">B.Comp.Sc. (Data Engineering) with Honours</span>
+              </li>
+              <li>
+                <span class="mono milestone-period">2025 to 2026</span>
+                <strong>Universiti Teknologi MARA (UiTM)</strong>
+                <span class="milestone-detail">Foundation in Engineering, CGPA 4.00</span>
+              </li>
+              <li>
+                <span class="mono milestone-period">2020 to 2024</span>
+                <strong>SERATAS</strong>
+                <span class="milestone-detail">SPM: 6A, 3B</span>
+              </li>
+              <li>
+                <span class="mono milestone-period">2023</span>
+                <strong>NaSIC Silver Award</strong>
+                <span class="milestone-detail">Natural Sustainability Innovation Challenge</span>
+              </li>
+              <li>
+                <span class="mono milestone-period">Hardware</span>
+                <strong>Arduino Showcase</strong>
+                <span class="milestone-detail">Microcontroller technical problem-solving</span>
+              </li>
+            </ol>
+          </article>
+        </div>
+
         <div class="extras">
           <details>
-            <summary>Education, hackathons &amp; languages</summary>
+            <summary>Education logos, credentials &amp; languages</summary>
             <div class="details-body">
-              <p class="sublabel">Education</p>
+              <p class="sublabel">Institutions</p>
               <ul class="edu-list">
                 <li class="edu-item">
                   <span class="edu-logo-plate">
@@ -235,11 +303,6 @@
                   <span class="edu-text">Sekolah Menengah Sains Raja Tun Azlan Shah (SERATAS), 2020 to 2024 (SPM: 6A, 3B)</span>
                 </li>
               </ul>
-              <p class="sublabel">Hackathons &amp; technical events</p>
-              <ul>
-                <li>SDC Hackathon 2026 (Participant, 19 October to 1 November 2026): a two-week hybrid AI hackathon organised by XMUM AI Club and the Rotaract Club around the UN Sustainable Development Goals.</li>
-                <li>Arduino Showcase: a microcontroller project applying logical thinking to hardware problem-solving.</li>
-              </ul>
               <p class="sublabel">Languages</p>
               <ul>
                 <li>Malay (Proficient), English (Intermediate), Japanese (Basic)</li>
@@ -247,32 +310,17 @@
             </div>
           </details>
           <details>
-            <summary>Additional: projects, awards, leadership</summary>
+            <summary>Hackathons, leadership &amp; co-curricular</summary>
             <div class="details-body">
-              <p class="sublabel">Featured hackathon project</p>
-              <article class="extra-project">
-                <img class="extra-cover" src="assets/evidence/sdc-hackathon-2026.png" width="1200" height="630" alt="SDC Hackathon 2026 cover: Build AI That Matters, 19 October to 1 November 2026" loading="lazy">
-                <div class="extra-project-body">
-                  <div class="extra-project-head">
-                    <strong class="extra-project-title">Skilytics</strong>
-                    <span class="extra-project-meta">SDC Hackathon 2026 Participant</span>
-                  </div>
-                  <p class="extra-project-desc">An AI reskilling tool for Malaysia that matches a user's skills and interests to job roles and identifies skill gaps. It recommends free, low-cost, and HRD Corp learning pathways using labour data from DOSM and the Anthropic Economic Index.</p>
-                  <div class="extra-project-links">
-                    <a class="text-link" href="https://skilytics.vercel.app/" rel="noopener" target="_blank"><span>Open Skilytics App</span><i data-lucide="external-link" aria-hidden="true"></i></a>
-                    <a class="text-link" href="https://sdchack.my/" rel="noopener" target="_blank"><span>SDC Hackathon 2026</span><i data-lucide="external-link" aria-hidden="true"></i></a>
-                  </div>
-                </div>
-              </article>
-              <p class="sublabel">Awards &amp; recognition</p>
+              <p class="sublabel">Hackathons &amp; technical events</p>
               <ul>
-                <li>Natural Sustainability Innovation Challenge 2023 (NaSIC), Silver Award</li>
-                <li>Foundation in Engineering, UiTM (2025 to 2026), CGPA 4.00</li>
+                <li>SDC Hackathon 2026 (Participant, 19 October to 1 November 2026): a two-week hybrid AI hackathon organised by XMUM AI Club and the Rotaract Club around the UN Sustainable Development Goals.</li>
+                <li>Arduino Showcase: hands-on microcontroller demonstration applying logical thinking to hardware problem-solving.</li>
               </ul>
               <p class="sublabel">Leadership &amp; co-curricular</p>
               <ul>
                 <li>Student Sports Committee (Jawatankuasa Sukan Pelajar): assisted with organising and coordinating student sports programmes.</li>
-                <li>Arduino Showcase: hands-on microcontroller demonstration and technical problem-solving.</li>
+                <li>Natural Sustainability Innovation Challenge 2023 (NaSIC): Silver Award recipient.</li>
               </ul>
             </div>
           </details>
@@ -282,7 +330,7 @@
     </div>
 
     <!-- ===================== B. Learning Journey ===================== -->
-    <section id="journey" class="section section--airy" data-slide="03" data-slide-label="Learning Journey" aria-labelledby="journey-title">
+    <section id="journey" class="section section--airy" data-slide="03" data-slide-label="Learning Journey" data-chapter="amber" aria-labelledby="journey-title">
       <div class="container">
         <div class="section-head">
           <h2 id="journey-title">Learning Journey</h2>
@@ -295,7 +343,7 @@
 
             <li class="journey-station" id="theme-01" data-station="01">
               <span class="journey-node" id="node-01" aria-hidden="true"></span>
-              <div class="station-body">
+              <div class="station-body" data-spotlight data-tilt="1.8" data-card-accent="amber">
                 <div class="station-main">
                   <div class="station-title"><span class="mono">01</span><h3>Foundations</h3></div>
                   <p class="station-topic">Computing concepts and digital tools</p>
@@ -303,7 +351,7 @@
                 </div>
                 <dl class="station-meta">
                   <dt>Related CLO</dt>
-                  <dd><ul class="clo-list"><li class="clo">CLO1</li><li class="clo">CLO3</li></ul></dd>
+                  <dd><ul class="clo-list"><li class="clo clo--1">CLO1</li><li class="clo clo--3">CLO3</li></ul></dd>
                   <dt>Evidence</dt>
                   <dd><ul><li><a href="artifacts/presentations.html">06 Presentations</a></li></ul></dd>
                   <dt>Leads into</dt>
@@ -314,7 +362,7 @@
 
             <li class="journey-station" id="theme-02" data-station="02">
               <span class="journey-node" id="node-02" aria-hidden="true"></span>
-              <div class="station-body">
+              <div class="station-body" data-spotlight data-tilt="1.8" data-card-accent="amber">
                 <div class="station-main">
                   <div class="station-title"><span class="mono">02</span><h3>Landscape</h3></div>
                   <p class="station-topic">Data engineering and the data landscape</p>
@@ -322,7 +370,7 @@
                 </div>
                 <dl class="station-meta">
                   <dt>Related CLO</dt>
-                  <dd><ul class="clo-list"><li class="clo">CLO1</li></ul></dd>
+                  <dd><ul class="clo-list"><li class="clo clo--1">CLO1</li></ul></dd>
                   <dt>Evidence</dt>
                   <dd><ul><li><a href="artifacts/lifecycle-video.html">02 Data Engineering Lifecycle Video</a></li></ul></dd>
                   <dt>Connected themes</dt>
@@ -333,7 +381,7 @@
 
             <li class="journey-station" id="theme-03" data-station="03">
               <span class="journey-node" id="node-03" aria-hidden="true"></span>
-              <div class="station-body">
+              <div class="station-body" data-spotlight data-tilt="1.8" data-card-accent="amber">
                 <div class="station-main">
                   <div class="station-title"><span class="mono">03</span><h3>Ecosystem</h3></div>
                   <p class="station-topic">Industry roles, components, and collaboration</p>
@@ -341,7 +389,7 @@
                 </div>
                 <dl class="station-meta">
                   <dt>Related CLO</dt>
-                  <dd><ul class="clo-list"><li class="clo">CLO1</li><li class="clo">CLO3</li></ul></dd>
+                  <dd><ul class="clo-list"><li class="clo clo--1">CLO1</li><li class="clo clo--3">CLO3</li></ul></dd>
                   <dt>Evidence</dt>
                   <dd>
                     <ul>
@@ -357,7 +405,7 @@
 
             <li class="journey-station" id="theme-04" data-station="04">
               <span class="journey-node" id="node-04" aria-hidden="true"></span>
-              <div class="station-body">
+              <div class="station-body" data-spotlight data-tilt="1.8" data-card-accent="amber">
                 <div class="station-main">
                   <div class="station-title"><span class="mono">04</span><h3>Lifecycle</h3></div>
                   <p class="station-topic">Data acquisition and engineering workflow</p>
@@ -365,7 +413,7 @@
                 </div>
                 <dl class="station-meta">
                   <dt>Related CLO</dt>
-                  <dd><ul class="clo-list"><li class="clo">CLO2</li></ul></dd>
+                  <dd><ul class="clo-list"><li class="clo clo--2">CLO2</li></ul></dd>
                   <dt>Evidence</dt>
                   <dd>
                     <ul>
@@ -381,7 +429,7 @@
 
             <li class="journey-station" id="theme-05" data-station="05">
               <span class="journey-node" id="node-05" aria-hidden="true"></span>
-              <div class="station-body">
+              <div class="station-body" data-spotlight data-tilt="1.8" data-card-accent="amber">
                 <div class="station-main">
                   <div class="station-title"><span class="mono">05</span><h3>Responsibility</h3></div>
                   <p class="station-topic">Management, governance, and ethics</p>
@@ -389,7 +437,7 @@
                 </div>
                 <dl class="station-meta">
                   <dt>Related CLO</dt>
-                  <dd><ul class="clo-list"><li class="clo">CLO1</li><li class="clo">CLO2</li></ul></dd>
+                  <dd><ul class="clo-list"><li class="clo clo--1">CLO1</li><li class="clo clo--2">CLO2</li></ul></dd>
                   <dt>Evidence</dt>
                   <dd><ul><li><a href="artifacts/data-acquisition.html">05 Data Acquisition Work</a></li></ul></dd>
                   <dt>Connected themes</dt>
@@ -400,7 +448,7 @@
 
             <li class="journey-station" id="theme-06" data-station="06">
               <span class="journey-node" id="node-06" aria-hidden="true"></span>
-              <div class="station-body">
+              <div class="station-body" data-spotlight data-tilt="1.8" data-card-accent="amber">
                 <div class="station-main">
                   <div class="station-title"><span class="mono">06</span><h3>Innovation</h3></div>
                   <p class="station-topic">Emerging areas and design thinking</p>
@@ -408,7 +456,7 @@
                 </div>
                 <dl class="station-meta">
                   <dt>Related CLO</dt>
-                  <dd><ul class="clo-list"><li class="clo">CLO3</li></ul></dd>
+                  <dd><ul class="clo-list"><li class="clo clo--3">CLO3</li></ul></dd>
                   <dt>Evidence</dt>
                   <dd><ul><li><a href="artifacts/design-thinking.html">03 Design Thinking &amp; Figma</a></li></ul></dd>
                   <dt>Builds on</dt>
@@ -423,7 +471,7 @@
     </section>
 
     <!-- ===================== C. Selected Work & Evidence ===================== -->
-    <section id="artifacts" class="section" data-slide="04" data-slide-label="Selected Work" aria-labelledby="artifacts-title">
+    <section id="artifacts" class="section" data-slide="04" data-slide-label="Selected Work" data-chapter="copper" aria-labelledby="artifacts-title">
       <div class="container">
         <div class="section-head">
           <h2 id="artifacts-title">Selected Work &amp; Evidence</h2>
@@ -441,7 +489,7 @@
         <div class="artifact-tier artifact-tier--featured" data-tier="featured">
           <p class="tier-heading">Published Evidence (01 to 02)</p>
           <div class="artifact-grid-featured">
-            <article class="artifact-card" data-clo="clo1" data-status="published">
+            <article class="artifact-card" data-clo="clo1" data-status="published" data-spotlight data-tilt="4.2" data-card-accent="cyan">
               <div class="thumb-frame thumb-frame--duo">
                 <img class="thumb-poster" src="assets/evidence/industry-talk-1.webp" width="298" height="368" alt="Industry Talk 1 poster: Creative Thinking by Dr Zahari Othman" loading="lazy" data-fallback>
                 <img class="thumb-poster" src="assets/evidence/industry-talk-2.webp" width="899" height="1280" alt="Industry Talk 2 poster: Case Study ORTECH by Muhammad Haziq" loading="lazy" data-fallback>
@@ -452,7 +500,7 @@
                     <span class="card-num">01</span>
                     <span class="status-badge status-badge--published">Published</span>
                   </div>
-                  <ul class="clo-list"><li class="clo">CLO1</li></ul>
+                  <ul class="clo-list"><li class="clo clo--1">CLO1</li></ul>
                 </div>
                 <h3>Industry Talk</h3>
                 <ul class="tag-list"><li class="tag">2 Sessions</li><li class="tag">Talk Notes</li></ul>
@@ -461,7 +509,7 @@
               </div>
             </article>
 
-            <article class="artifact-card" data-clo="clo2" data-status="published">
+            <article class="artifact-card" data-clo="clo2" data-status="published" data-spotlight data-tilt="4.2" data-card-accent="emerald">
               <div class="thumb-frame">
                 <img class="thumb" src="assets/evidence/data-lifecycle.webp" width="1920" height="1080" alt="Data engineering lifecycle case study frame" loading="lazy" data-fallback>
               </div>
@@ -471,7 +519,7 @@
                     <span class="card-num">02</span>
                     <span class="status-badge status-badge--published">Published</span>
                   </div>
-                  <ul class="clo-list"><li class="clo">CLO2</li></ul>
+                  <ul class="clo-list"><li class="clo clo--2">CLO2</li></ul>
                 </div>
                 <h3>Data Engineering Lifecycle Video</h3>
                 <ul class="tag-list"><li class="tag">Case Study: Waze</li><li class="tag">S04-G5</li><li class="tag">YouTube</li></ul>
@@ -485,13 +533,13 @@
         <div class="artifact-tier artifact-tier--pending" data-tier="pending">
           <p class="tier-heading">In-Progress Deliverables (03 to 06)</p>
           <div class="artifact-ledger">
-            <article class="artifact-ledger-row" data-clo="clo3" data-status="in-progress">
+            <article class="artifact-ledger-row" data-clo="clo3" data-status="in-progress" data-spotlight data-tilt="3.5" data-card-accent="amber">
               <div class="card-top">
                 <div class="card-meta">
                   <span class="card-num">03</span>
                   <span class="status-badge status-badge--pending">In Progress</span>
                 </div>
-                <ul class="clo-list"><li class="clo">CLO3</li></ul>
+                <ul class="clo-list"><li class="clo clo--3">CLO3</li></ul>
               </div>
               <h3>Design Thinking &amp; Figma</h3>
               <ul class="tag-list"><li class="tag">Workshop</li><li class="tag">Figma</li></ul>
@@ -499,13 +547,13 @@
               <a class="card-link" href="artifacts/design-thinking.html">Open draft page</a>
             </article>
 
-            <article class="artifact-ledger-row" data-clo="clo1 clo3" data-status="in-progress">
+            <article class="artifact-ledger-row" data-clo="clo1 clo3" data-status="in-progress" data-spotlight data-tilt="3.5" data-card-accent="cyan">
               <div class="card-top">
                 <div class="card-meta">
                   <span class="card-num">04</span>
                   <span class="status-badge status-badge--pending">In Progress</span>
                 </div>
-                <ul class="clo-list"><li class="clo">CLO1</li><li class="clo">CLO3</li></ul>
+                <ul class="clo-list"><li class="clo clo--1">CLO1</li><li class="clo clo--3">CLO3</li></ul>
               </div>
               <h3>Industry Visit</h3>
               <ul class="tag-list"><li class="tag">Field Notes</li></ul>
@@ -513,13 +561,13 @@
               <a class="card-link" href="artifacts/industry-visit.html">Open draft page</a>
             </article>
 
-            <article class="artifact-ledger-row" data-clo="clo2" data-status="in-progress">
+            <article class="artifact-ledger-row" data-clo="clo2" data-status="in-progress" data-spotlight data-tilt="3.5" data-card-accent="emerald">
               <div class="card-top">
                 <div class="card-meta">
                   <span class="card-num">05</span>
                   <span class="status-badge status-badge--pending">In Progress</span>
                 </div>
-                <ul class="clo-list"><li class="clo">CLO2</li></ul>
+                <ul class="clo-list"><li class="clo clo--2">CLO2</li></ul>
               </div>
               <h3>Data Acquisition Work</h3>
               <ul class="tag-list"><li class="tag">Code</li><li class="tag">Dataset</li></ul>
@@ -527,13 +575,13 @@
               <a class="card-link" href="artifacts/data-acquisition.html">Open draft page</a>
             </article>
 
-            <article class="artifact-ledger-row" data-clo="clo3" data-status="in-progress">
+            <article class="artifact-ledger-row" data-clo="clo3" data-status="in-progress" data-spotlight data-tilt="3.5" data-card-accent="amber">
               <div class="card-top">
                 <div class="card-meta">
                   <span class="card-num">06</span>
                   <span class="status-badge status-badge--pending">In Progress</span>
                 </div>
-                <ul class="clo-list"><li class="clo">CLO3</li></ul>
+                <ul class="clo-list"><li class="clo clo--3">CLO3</li></ul>
               </div>
               <h3>Presentations</h3>
               <ul class="tag-list"><li class="tag">Slides</li><li class="tag">Communication</li></ul>
@@ -548,7 +596,7 @@
     </section>
 
     <!-- ===================== D. Artifact Reflections ===================== -->
-    <section id="reflections" class="section section--compact" data-slide="05" data-slide-label="Reflections" aria-labelledby="reflections-title">
+    <section id="reflections" class="section section--compact" data-slide="05" data-slide-label="Reflections" data-chapter="indigo" aria-labelledby="reflections-title">
       <div class="container">
         <div class="section-head">
           <h2 id="reflections-title">Artifact Reflections</h2>
@@ -559,7 +607,7 @@
             <a href="artifacts/industry-talk.html#thinking">
               <span class="mono">01</span>
               <strong>Industry Talk</strong>
-              <span class="refl-meta"><span class="status-badge status-badge--published">Published</span><span class="clo">CLO1</span></span>
+              <span class="refl-meta"><span class="status-badge status-badge--published">Published</span><span class="clo clo--1">CLO1</span></span>
               <span class="focus">Metacognition and thinking frameworks from Dr Zahari Othman's talk (Talk 2 pending).</span>
               <span class="read">Read reflection</span>
             </a>
@@ -568,7 +616,7 @@
             <a href="artifacts/lifecycle-video.html#thinking">
               <span class="mono">02</span>
               <strong>Data Engineering Lifecycle Video</strong>
-              <span class="refl-meta"><span class="status-badge status-badge--published">Published</span><span class="clo">CLO2</span></span>
+              <span class="refl-meta"><span class="status-badge status-badge--published">Published</span><span class="clo clo--2">CLO2</span></span>
               <span class="focus">Storage and Ingestion design in our S04-G5 Waze case study (Redis, Cloud Storage, BigQuery, GeoRSS/JSON).</span>
               <span class="read">Read reflection</span>
             </a>
@@ -577,7 +625,7 @@
             <a href="artifacts/design-thinking.html#thinking">
               <span class="mono">03</span>
               <strong>Design Thinking &amp; Figma</strong>
-              <span class="refl-meta"><span class="status-badge status-badge--pending">In Progress</span><span class="clo">CLO3</span></span>
+              <span class="refl-meta"><span class="status-badge status-badge--pending">In Progress</span><span class="clo clo--3">CLO3</span></span>
               <span class="focus placeholder-text">Planned: user problem framing, prototype decisions, and CLO3 evidence.</span>
               <span class="read">Read reflection</span>
             </a>
@@ -586,7 +634,7 @@
             <a href="artifacts/industry-visit.html#thinking">
               <span class="mono">04</span>
               <strong>Industry Visit</strong>
-              <span class="refl-meta"><span class="status-badge status-badge--pending">In Progress</span><span class="clo">CLO1</span><span class="clo">CLO3</span></span>
+              <span class="refl-meta"><span class="status-badge status-badge--pending">In Progress</span><span class="clo clo--1">CLO1</span><span class="clo clo--3">CLO3</span></span>
               <span class="focus placeholder-text">Planned: field observations on production data infrastructure and team collaboration.</span>
               <span class="read">Read reflection</span>
             </a>
@@ -595,7 +643,7 @@
             <a href="artifacts/data-acquisition.html#thinking">
               <span class="mono">05</span>
               <strong>Data Acquisition Work</strong>
-              <span class="refl-meta"><span class="status-badge status-badge--pending">In Progress</span><span class="clo">CLO2</span></span>
+              <span class="refl-meta"><span class="status-badge status-badge--pending">In Progress</span><span class="clo clo--2">CLO2</span></span>
               <span class="focus placeholder-text">Planned: ingestion scripts, schema cleaning, and source governance choices.</span>
               <span class="read">Read reflection</span>
             </a>
@@ -604,7 +652,7 @@
             <a href="artifacts/presentations.html#thinking">
               <span class="mono">06</span>
               <strong>Presentations</strong>
-              <span class="refl-meta"><span class="status-badge status-badge--pending">In Progress</span><span class="clo">CLO3</span></span>
+              <span class="refl-meta"><span class="status-badge status-badge--pending">In Progress</span><span class="clo clo--3">CLO3</span></span>
               <span class="focus placeholder-text">Planned: structuring technical visuals and communicating engineering trade-offs.</span>
               <span class="read">Read reflection</span>
             </a>
@@ -614,7 +662,7 @@
     </section>
 
     <!-- ===================== E. Course Learning Summary ===================== -->
-    <section id="summary" class="section section--airy" data-slide="06" data-slide-label="Summary" aria-labelledby="summary-title">
+    <section id="summary" class="section section--airy" data-slide="06" data-slide-label="Summary" data-chapter="emerald" aria-labelledby="summary-title">
       <div class="container">
         <div class="section-head">
           <h2 id="summary-title">Course Learning Summary</h2>
@@ -639,12 +687,12 @@
   </main>
 
   <nav class="slide-rail" aria-label="Section slides">
-    <button type="button" class="slide-rail-btn" data-slide-jump="01" aria-current="step" aria-label="Slide 01: Profile" title="Profile"><span class="slide-rail-num">01</span></button>
-    <button type="button" class="slide-rail-btn" data-slide-jump="02" aria-label="Slide 02: Lifecycle &amp; Skills" title="Lifecycle &amp; Skills"><span class="slide-rail-num">02</span></button>
-    <button type="button" class="slide-rail-btn" data-slide-jump="03" aria-label="Slide 03: Learning Journey" title="Learning Journey"><span class="slide-rail-num">03</span></button>
-    <button type="button" class="slide-rail-btn" data-slide-jump="04" aria-label="Slide 04: Selected Work" title="Selected Work"><span class="slide-rail-num">04</span></button>
-    <button type="button" class="slide-rail-btn" data-slide-jump="05" aria-label="Slide 05: Reflections" title="Reflections"><span class="slide-rail-num">05</span></button>
-    <button type="button" class="slide-rail-btn" data-slide-jump="06" aria-label="Slide 06: Summary" title="Summary"><span class="slide-rail-num">06</span></button>
+    <button type="button" class="slide-rail-btn" data-slide-jump="01" data-label="Profile" aria-current="step" aria-label="Slide 01: Profile" title="Profile"><span class="slide-rail-num">01</span></button>
+    <button type="button" class="slide-rail-btn" data-slide-jump="02" data-label="Lifecycle &amp; Skills" aria-label="Slide 02: Lifecycle &amp; Skills" title="Lifecycle &amp; Skills"><span class="slide-rail-num">02</span></button>
+    <button type="button" class="slide-rail-btn" data-slide-jump="03" data-label="Learning Journey" aria-label="Slide 03: Learning Journey" title="Learning Journey"><span class="slide-rail-num">03</span></button>
+    <button type="button" class="slide-rail-btn" data-slide-jump="04" data-label="Selected Work" aria-label="Slide 04: Selected Work" title="Selected Work"><span class="slide-rail-num">04</span></button>
+    <button type="button" class="slide-rail-btn" data-slide-jump="05" data-label="Reflections" aria-label="Slide 05: Reflections" title="Reflections"><span class="slide-rail-num">05</span></button>
+    <button type="button" class="slide-rail-btn" data-slide-jump="06" data-label="Summary" aria-label="Slide 06: Summary" title="Summary"><span class="slide-rail-num">06</span></button>
   </nav>
 
   <footer class="site-footer" role="contentinfo">
@@ -663,6 +711,6 @@
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/Flip.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/lucide@1.89.0/dist/umd/lucide.min.js"></script>
-  <script defer src="js/main.js?v=20261215-4"></script>
+  <script defer src="js/main.js?v=20261215-5"></script>
 </body>
 </html>
