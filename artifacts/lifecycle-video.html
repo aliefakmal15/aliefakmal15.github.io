@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>02 Data Engineering Lifecycle Video | SCST1133 E-Portfolio</title>
+  <meta name="description" content="Artifact 02, Data Engineering Lifecycle Video: video, lifecycle decisions, and reflection for SCST1133 Data Engineering Ecosystem.">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('scst1133_theme');
+        var dark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#0A1F19' : '#FFFFFF');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.8/dist/lenis.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body id="top" data-page="artifact" data-root="../">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header topbar">
+    <div class="container">
+      <a class="brand" href="../index.html" aria-label="SCST1133 E-Portfolio home">
+        <span class="brand-logo-plate">
+          <img class="brand-logo" src="../assets/utm-fc-logo.png" width="389" height="130" alt="UTM Faculty of Computing">
+        </span>
+        <span class="brand-label">SCST1133</span>
+      </a>
+      <nav class="header-actions" aria-label="Page controls">
+        <a class="text-link topbar-back" href="../index.html#artifacts">Back to Artifacts</a>
+        <button type="button" class="btn btn--icon theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode">
+          <svg class="lucide icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="lucide icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+        <button type="button" class="btn kbd-btn" data-palette-open aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">&#8984;K<span class="visually-hidden"> Quick jump</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="reading">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../index.html#artifacts"><span aria-hidden="true">&larr;</span><span>Back to Artifacts</span></a>
+    </nav>
+
+    <p class="artifact-kicker">Artifact 02</p>
+    <h1 class="artifact-title">Data Engineering Lifecycle Video</h1>
+    <p class="artifact-subtitle">Case Study: Waze (Group S04-G5, SCST1133 Data Engineering Ecosystem)</p>
+
+    <dl class="meta-strip">
+      <dt>Artifact</dt><dd>02, Data Engineering Lifecycle Video (S04-G5)</dd>
+      <dt>Status</dt><dd><span class="status-badge status-badge--published">Published</span></dd>
+      <dt>CLO</dt><dd><ul class="clo-list"><li class="clo">CLO2: Construct</li></ul></dd>
+      <dt>Tools / Systems</dt><dd>Waze, Google Cloud Memorystore (Redis Cluster), Cloud Storage, BigQuery, GeoRSS XML &amp; JSON</dd>
+      <dt>Role</dt><dd>Storage &amp; Ingestion (Muhammad Alief Akmal Shah bin Mahzan, A26CS0200)</dd>
+    </dl>
+
+    <nav class="quick-jump" aria-label="Jump to artifact section">
+      <a href="#making">Evidence</a>
+      <a href="#thinking">Reflection</a>
+      <a href="#credits">Credits</a>
+    </nav>
+
+    <section id="making" class="part" aria-labelledby="making-title">
+      <div class="part-head">
+        <h2 id="making-title">The Making: Video &amp; Lifecycle Decisions</h2>
+      </div>
+
+      <div class="breakout">
+        <div class="video-wrap">
+          <iframe src="https://www.youtube.com/embed/WWrWqA6waG8" title="SCST1133 Data Engineering Ecosystem | The Data Engineering Lifecycle | S04-G5" width="1280" height="720" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+        <p class="video-fallback">Direct link: <a href="https://youtu.be/WWrWqA6waG8" rel="noopener" target="_blank">Watch directly on YouTube (S04-G5)</a></p>
+      </div>
+
+      <div class="gallery gallery--spaced breakout">
+        <figure>
+          <button type="button" class="lightbox-trigger" data-lightbox data-full-src="../assets/evidence/data-lifecycle.webp" data-caption="Cover slide for Group S04-G5's SCST1133 Data Engineering Lifecycle case study video: Study Case Waze." aria-label="Inspect full image: Study Case Waze cover slide">
+            <img src="../assets/evidence/data-lifecycle.webp" width="1920" height="1080" alt="Study Case: Waze cover slide by Group S04-G5" loading="lazy" data-fallback>
+            <span class="lightbox-badge" aria-hidden="true"><i data-lucide="maximize-2"></i><span>Expand</span></span>
+          </button>
+          <figcaption>Cover slide for Group S04-G5's Data Engineering Lifecycle case study on Waze.</figcaption>
+        </figure>
+      </div>
+
+      <div class="pdf-card breakout">
+        <div class="pdf-card-head">
+          <div class="pdf-card-info">
+            <p class="pdf-card-meta">PDF &middot; 12 pages &middot; 3.6 MB</p>
+            <h3 class="pdf-card-title">Case Study Slides: Waze Data Engineering Lifecycle (S04-G5)</h3>
+          </div>
+          <div class="pdf-card-actions">
+            <a class="btn btn--primary" href="../assets/evidence/waze-case-study-slides.pdf" target="_blank" rel="noopener"><i data-lucide="external-link" aria-hidden="true"></i><span>Open PDF</span></a>
+            <a class="btn" href="../assets/evidence/waze-case-study-slides.pdf" download="Waze-Case-Study-Slides-S04-G5.pdf"><i data-lucide="download" aria-hidden="true"></i><span>Download</span></a>
+          </div>
+        </div>
+        <details class="pdf-preview">
+          <summary>Preview PDF inline</summary>
+          <div class="pdf-preview-body">
+            <iframe class="pdf-frame" data-pdf-src="../assets/evidence/waze-case-study-slides.pdf" title="Preview of Waze Case Study Slides (PDF)" width="100%" height="640"></iframe>
+            <p class="pdf-note">If the inline preview does not display on your device, use Open PDF or Download above.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="breakdown">
+        <div>
+          <h3>Lifecycle Stages, Tools &amp; Rationale</h3>
+          <ul>
+            <li><strong>Generation &amp; Ingestion (My Section):</strong> Crowdsourced driver GPS pings, hazard taps, and city partner road closures originate at the edge (Introduction &amp; Generation: Chun Wai Xiang). Ingestion combines primary real-time streaming through APIs and an Event Queue to handle rush-hour spikes with batch/micro-batch Waze Partners GeoRSS (XML/JSON) feeds scheduled every 2 minutes (my section).</li>
+            <li><strong>Storage (My Section):</strong> Waze separates fast operational state from analytical data, pairing Google Cloud Memorystore for Redis Cluster (centralized session server) with Google Cloud Storage and BigQuery schemas covering Alerts, Jams, and Irregularities.</li>
+            <li><strong>Transformation:</strong> Raw crowdsourced signals and route data are cleaned, structured, and aggregated into consistent traffic and incident views (Transformation: Nabihah Hani Kamilia).</li>
+            <li><strong>Serving &amp; Undercurrents:</strong> Processed outputs serve live navigation via Waze Live Map and Waze for Cities datasets, backed by security, governance, architecture, and reliability undercurrents (Serving &amp; Undercurrents: Nabihah Hani Kamilia and Nur Ain Safiyyah).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="thinking" class="part reflection" aria-labelledby="thinking-title">
+      <div class="part-head">
+        <h2 id="thinking-title">The Thinking: Connected Reflection</h2>
+      </div>
+      <p data-dimension="contribution"><span class="reflection-label">Contribution &amp; Purpose</span>Our Group S04-G5 video maps the complete Data Engineering Lifecycle onto Waze, a navigation platform built on crowdsourced traffic and incident reports. Within our four-student team, I researched and presented the Storage and Ingestion stages, explaining how incoming mobile reports and session data are persisted and transferred reliably for downstream processing.</p>
+      <p data-dimension="learning"><span class="reflection-label">Learning &amp; Application</span>Preparing the Storage and Ingestion sections showed me why high-traffic applications split operational and analytical storage instead of relying on one database. Waze uses Google Cloud Memorystore for Redis Cluster for low-latency session handling while storing Alerts, Jams, and Irregularities in Cloud Storage and BigQuery schemas. Reviewing Waze Partners GeoRSS XML and JSON specifications also showed how standardized feed formats keep ingestion predictable across partner systems.</p>
+      <p data-dimension="challenge"><span class="reflection-label">Challenge &amp; Decision</span>The hardest part of my segment was distilling detailed Google Cloud and Waze for Cities documentation into a clear, brief walkthrough that connected smoothly to my teammates' Generation and Transformation sections. Rather than relying on generic storage diagrams, I anchored my slides on Waze's documented Memorystore, BigQuery, and JSON/GeoRSS schema architecture so our five-minute presentation stayed grounded in verified engineering sources.</p>
+      <p data-dimension="clo"><span class="reflection-label">CLO Evidence</span>This artifact provides evidence for CLO2 (Construct) by assembling a complete data engineering lifecycle backed by documented cloud technologies and data feed standards. Connecting crowdsourced inputs to Memorystore, Cloud Storage, BigQuery, and structured feed schemas shows how technical choices at storage and ingestion support reliable transformation and live serving.</p>
+      <p data-dimension="next"><span class="reflection-label">Next Improvement</span>Next time, I would complement our architectural walkthrough with a small prototype script that ingests a sample JSON traffic feed and validates its schema before loading it into a table. Testing ingestion errors and latency constraints in code would strengthen my practical grasp of these trade-offs.</p>
+    </section>
+
+    <section id="credits" class="artifact-foot" aria-labelledby="credits-title">
+      <h2 id="credits-title">Source Credits</h2>
+      <ul class="credits">
+        <li>Group S04-G5 (Section 04, Semester 1 2026/2027, UTM): Chun Wai Xiang (A26CS0087, Intro &amp; Generation), Muhammad Alief Akmal Shah bin Mahzan (A26CS0200, Storage &amp; Ingestion), Nabihah Hani Kamilia Bt Mohd Yusri (A26CS0265, Transformation &amp; Serving), and Nur Ain Safiyyah Binti Mohd Badri (A26CS0278, Undercurrents &amp; Conclusion).</li>
+        <li>References: Dr MSO (2026), SCST1133 Topic 3; Google Cloud (2025, 2026), Memorystore for Redis Cluster, Cloud Storage, and BigQuery; Google Help (2023, 2026), Waze Partners GeoRSS XML/JSON feeds and Waze for Cities BigQuery dataset schema; dos Santos, Davis Jr., &amp; Smarzaro (2017), Journal of Information and Data Management, 8(1), 67-82; Waze Live Map (2026).</li>
+        <li>Media &amp; AI Disclosure: Waze App image via Reddit (r/malaysia), Figure 10 from dos Santos et al. (2017), SCST1133 Topic 3 visuals. Video visual generation assisted by ChatGPT; script check assisted by Gemini.</li>
+      </ul>
+      <nav class="pager" aria-label="Artifact navigation">
+        <a class="prev" href="industry-talk.html"><span class="dir">Previous Artifact</span><strong>01 Industry Talk</strong></a>
+        <a class="next" href="design-thinking.html"><span class="dir">Next Artifact</span><strong>03 Design Thinking &amp; Figma</strong></a>
+      </nav>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-links">
+        <a class="text-link" href="#top"><i data-lucide="arrow-up" aria-hidden="true"></i><span>Back to top</span></a>
+      </div>
+      <button type="button" class="btn" data-print><i data-lucide="printer" aria-hidden="true"></i><span>Print / Save PDF</span></button>
+      <small>SCST1133 Data Engineering Ecosystem, Faculty of Computing, UTM</small>
+    </div>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.8/dist/lenis.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/Flip.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/lucide@1.89.0/dist/umd/lucide.min.js"></script>
+  <script defer src="../js/main.js"></script>
+</body>
+</html>
