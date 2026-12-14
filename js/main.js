@@ -6,6 +6,7 @@
   const body = document.body;
   const root = body.dataset.root || '';
   const isHome = body.dataset.page === 'home';
+  const isArtifact = body.dataset.page === 'artifact';
   const hasGsap = typeof window.gsap !== 'undefined';
   const hasST = hasGsap && typeof window.ScrollTrigger !== 'undefined';
   const hasFlip = hasGsap && typeof window.Flip !== 'undefined';
@@ -43,6 +44,7 @@
   };
   let cancelStepLock = resetHashJumpLock;
   let syncRailExternal = () => {};
+  let syncArtifactSectionExternal = () => {};
 
   function focusTarget(el) {
     if (!el) return;
@@ -93,6 +95,9 @@
       if (targetSlideIdx >= 0) {
         if (needsRevealSettle) playVisibleGroupsForSlide(targetSlideIdx);
         syncRailExternal(targetSlideIdx);
+      } else if (isArtifact) {
+        playVisibleArtifactGroups();
+        syncArtifactSectionExternal(hash.slice(1));
       }
     };
 
@@ -1146,24 +1151,55 @@
     return groups;
   };
 
+  const ARTIFACT_REVEAL_SELECTOR = [
+    '.reading .part-head',
+    '.reading .talk-poster-card',
+    '.reading .talk-content',
+    '.reading .video-wrap',
+    '.reading .video-fallback',
+    '.reading .gallery figure',
+    '.reading .pdf-card',
+    '.reading .breakdown > div',
+    '.reading .breakdown h3',
+    '.reading .breakdown li',
+    '.reading .reflection p',
+    '.reading .artifact-foot h2',
+    '.reading .credits > li',
+    '.reading .pager a',
+  ].join(', ');
+
   let activeRevealGroups = [];
   let activeRevealTriggers = [];
   let activeRevealConfig = { y: 18, duration: 0.44, stagger: 0.055 };
+  let activeArtifactGroups = [];
+  let activeArtifactTriggers = [];
 
   const clearAllRevealProps = () => {
-    if (!isHome || !hasGsap) return;
-    if (activeFlip) {
-      activeFlip.kill();
-      activeFlip = null;
+    if (!hasGsap) return;
+    if (isHome) {
+      if (activeFlip) {
+        activeFlip.kill();
+        activeFlip = null;
+      }
+      isFiltering = false;
+      activeRevealGroups.forEach((group) => {
+        group.revealed = true;
+      });
+      const allTargets = [...document.querySelectorAll(HOME_REVEAL_SELECTOR)];
+      if (!allTargets.length) return;
+      gsap.killTweensOf(allTargets);
+      gsap.set(allTargets, { clearProps: 'opacity,visibility,transform' });
+      return;
     }
-    isFiltering = false;
-    activeRevealGroups.forEach((group) => {
-      group.revealed = true;
-    });
-    const allTargets = [...document.querySelectorAll(HOME_REVEAL_SELECTOR)];
-    if (!allTargets.length) return;
-    gsap.killTweensOf(allTargets);
-    gsap.set(allTargets, { clearProps: 'opacity,visibility,transform' });
+    if (isArtifact) {
+      activeArtifactGroups.forEach((group) => {
+        group.revealed = true;
+      });
+      const allTargets = [...document.querySelectorAll(ARTIFACT_REVEAL_SELECTOR)];
+      if (!allTargets.length) return;
+      gsap.killTweensOf(allTargets);
+      gsap.set(allTargets, { clearProps: 'opacity,visibility,transform' });
+    }
   };
 
   const playGroup = (group, cfg = activeRevealConfig, { delay = 0 } = {}) => {
@@ -1275,6 +1311,245 @@
       activeRevealTriggers = [];
       activeRevealGroups = [];
       clearAllRevealProps();
+    };
+  };
+
+  const playVisibleArtifactGroups = () => {
+    if (!isArtifact || !hasGsap || !activeArtifactGroups.length) return;
+    const vh = window.innerHeight;
+    let offsetItems = 0;
+    activeArtifactGroups.forEach((group) => {
+      if (!group.trigger || group.revealed) return;
+      const rect = group.trigger.getBoundingClientRect();
+      if (rect.top < vh * 0.96 && rect.bottom > 0) {
+        const played = playGroup(group, activeRevealConfig, { delay: offsetItems * activeRevealConfig.stagger });
+        offsetItems += played;
+      }
+    });
+  };
+
+  const getArtifactRevealGroups = () => {
+    if (!isArtifact) return [];
+    const mainEl = document.getElementById('main') || document.querySelector('main.reading');
+    if (!mainEl) return [];
+    const groups = [];
+    const addGroup = (trigger, targets) => {
+      const clean = targets.filter(Boolean);
+      if (!trigger || !clean.length) return;
+      groups.push({ trigger, getTargets: () => clean, revealed: false });
+    };
+
+    qsa(mainEl, 'section.part').forEach((section) => {
+      addGroup(section.querySelector('.part-head'), [section.querySelector('.part-head')]);
+
+      const dossier = section.querySelector('.talk-dossier');
+      if (dossier) {
+        addGroup(dossier, [dossier.querySelector('.talk-poster-card'), dossier.querySelector('.talk-content')]);
+      }
+
+      const videoWrap = section.querySelector('.video-wrap');
+      if (videoWrap) {
+        addGroup(videoWrap, [videoWrap, section.querySelector('.video-fallback')]);
+      }
+
+      qsa(section, '.gallery figure').forEach((fig) => {
+        addGroup(fig, [fig]);
+      });
+
+      const pdfCard = section.querySelector('.pdf-card');
+      if (pdfCard) {
+        addGroup(pdfCard, [pdfCard]);
+      }
+
+      const breakdown = section.querySelector('.breakdown');
+      if (breakdown) {
+        const breakdownItems = qsa(breakdown, 'li');
+        if (breakdownItems.length > 1) {
+          addGroup(breakdown.querySelector('h3') || breakdown, [breakdown.querySelector('h3')]);
+          breakdownItems.forEach((li) => addGroup(li, [li]));
+        } else {
+          qsa(breakdown, ':scope > div').forEach((block) => addGroup(block, [block]));
+        }
+      }
+
+      if (section.classList.contains('reflection')) {
+        qsa(section, 'p[data-dimension]').forEach((p) => addGroup(p, [p]));
+      }
+    });
+
+    const foot = mainEl.querySelector('.artifact-foot');
+    if (foot) {
+      addGroup(foot.querySelector('h2') || foot, [foot.querySelector('h2'), ...qsa(foot, '.credits > li')]);
+      const pager = foot.querySelector('.pager');
+      if (pager) addGroup(pager, qsa(pager, 'a'));
+    }
+
+    return groups;
+  };
+
+  const mountArtifactChoreography = ({ isDesktop }) => {
+    if (!isArtifact || !hasGsap || !hasST) return () => {};
+
+    activeArtifactTriggers.forEach((st) => st.kill());
+    activeArtifactTriggers = [];
+    activeArtifactGroups = [];
+
+    const cfg = isDesktop
+      ? { y: 22, duration: 0.46, stagger: 0.065 }
+      : { y: 16, duration: 0.38, stagger: 0.055 };
+    activeRevealConfig = cfg;
+
+    const groups = getArtifactRevealGroups();
+    activeArtifactGroups = groups;
+    const vh = window.innerHeight;
+    const mainEl = document.getElementById('main') || document.querySelector('main');
+    const hashTarget = window.location.hash && window.location.hash.length > 1
+      ? document.querySelector(window.location.hash)
+      : null;
+    const hashLimitY = hashTarget ? hashTarget.getBoundingClientRect().top + window.scrollY + vh : -1;
+
+    groups.forEach((group) => {
+      // Keep any content already visible in the initial viewport or above a deep-link hash target painted immediately.
+      const rect = group.trigger.getBoundingClientRect();
+      if (rect.top < vh - 24 || (hashLimitY >= 0 && rect.top + window.scrollY <= hashLimitY)) {
+        group.revealed = true;
+        return;
+      }
+
+      resetGroup(group, cfg);
+
+      const revealOnce = () => {
+        if (group.revealed) return;
+        playGroup(group, cfg);
+      };
+
+      const st = ScrollTrigger.create({
+        trigger: group.trigger,
+        start: 'top 88%',
+        end: 'bottom 8%',
+        onEnter: revealOnce,
+        onEnterBack: revealOnce,
+      });
+      activeArtifactTriggers.push(st);
+    });
+
+    const reflParas = qsa(mainEl, '.reflection p[data-dimension]');
+    reflParas.forEach((p) => {
+      const st = ScrollTrigger.create({
+        trigger: p,
+        start: 'top 62%',
+        end: 'bottom 38%',
+        onToggle: ({ isActive }) => p.classList.toggle('is-reading', isActive),
+      });
+      activeArtifactTriggers.push(st);
+    });
+
+    const onMainFocusIn = (e) => {
+      const focusEl = e.target;
+      if (!(focusEl instanceof Element)) return;
+      groups.forEach((group) => {
+        if (group.revealed) return;
+        const targets = group.getTargets();
+        if (!targets.some((t) => t === focusEl || t.contains(focusEl))) return;
+        playGroup(group, cfg);
+      });
+    };
+    if (mainEl) mainEl.addEventListener('focusin', onMainFocusIn);
+
+    ScrollTrigger.refresh();
+
+    return () => {
+      if (mainEl) mainEl.removeEventListener('focusin', onMainFocusIn);
+      reflParas.forEach((p) => p.classList.remove('is-reading'));
+      activeArtifactTriggers.forEach((st) => st.kill());
+      activeArtifactTriggers = [];
+      activeArtifactGroups = [];
+      clearAllRevealProps();
+    };
+  };
+
+  const mountArtifactSectionTracker = () => {
+    if (!isArtifact) return () => {};
+    const quickJump = document.querySelector('.quick-jump');
+    if (!quickJump) return () => {};
+    const jumpLinks = qsa(quickJump, 'a[href^="#"]');
+    const sections = jumpLinks
+      .map((a) => ({
+        id: a.getAttribute('href').slice(1),
+        label: a.textContent.trim(),
+        link: a,
+        el: document.getElementById(a.getAttribute('href').slice(1)),
+      }))
+      .filter((item) => item.el);
+    if (!sections.length) return () => {};
+
+    let railNav = document.querySelector('.slide-rail--artifact');
+    if (!railNav) {
+      railNav = document.createElement('nav');
+      railNav.className = 'slide-rail slide-rail--artifact';
+      railNav.setAttribute('aria-label', 'Artifact sections');
+      sections.forEach((sec, idx) => {
+        const num = String(idx + 1).padStart(2, '0');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'slide-rail-btn';
+        btn.dataset.sectionTarget = sec.id;
+        btn.dataset.label = sec.label;
+        btn.setAttribute('aria-label', `Jump to ${num}: ${sec.label}`);
+        btn.title = sec.label;
+        btn.innerHTML = `<span class="slide-rail-num">${num}</span>`;
+        btn.addEventListener('click', () => scrollToHash(`#${sec.id}`));
+        railNav.appendChild(btn);
+      });
+      document.body.appendChild(railNav);
+    }
+
+    const railBtns = qsa(railNav, '.slide-rail-btn[data-section-target]');
+
+    const setActiveSection = (activeId) => {
+      sections.forEach(({ id, link }) => {
+        if (id === activeId) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
+      railBtns.forEach((btn) => {
+        if (btn.dataset.sectionTarget === activeId) btn.setAttribute('aria-current', 'step');
+        else btn.removeAttribute('aria-current');
+      });
+    };
+
+    const detectActiveSection = () => {
+      const headerH = header ? header.offsetHeight : 64;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      if (maxScroll > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 28) {
+        return sections[sections.length - 1].id;
+      }
+      const threshold = headerH + Math.min(200, (window.innerHeight - headerH) * 0.28);
+      let current = sections[0].id;
+      sections.forEach(({ id, el }) => {
+        if (el.getBoundingClientRect().top <= threshold) current = id;
+      });
+      return current;
+    };
+
+    let rafPending = false;
+    const onScroll = () => {
+      if (rafPending) return;
+      rafPending = true;
+      requestAnimationFrame(() => {
+        rafPending = false;
+        setActiveSection(detectActiveSection());
+      });
+    };
+
+    syncArtifactSectionExternal = setActiveSection;
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    setActiveSection(detectActiveSection());
+
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      syncArtifactSectionExternal = () => {};
     };
   };
 
@@ -1633,9 +1908,11 @@
 
       buildLifecycleConnectors();
       mountJourneyRail();
+      const teardownArtifactTracker = isArtifact ? mountArtifactSectionTracker() : () => {};
 
       return () => {
         motionEnabled = false;
+        teardownArtifactTracker();
         clearJourneyTriggers();
         if (lifecycleTl) { lifecycleTl.kill(); lifecycleTl = null; }
         if (onTick) gsap.ticker.remove(onTick);
@@ -1645,18 +1922,23 @@
     });
 
     mm.add('(min-width: 60rem) and (prefers-reduced-motion: no-preference)', () => {
-      if (!isHome) return;
-      const teardownReveals = hasST ? mountRevealChoreography({ isDesktop: true }) : () => {};
-      const teardownDeck = mountDesktopSlideDeck();
-      return () => {
-        teardownDeck();
-        teardownReveals();
-      };
+      if (isHome) {
+        const teardownReveals = hasST ? mountRevealChoreography({ isDesktop: true }) : () => {};
+        const teardownDeck = mountDesktopSlideDeck();
+        return () => {
+          teardownDeck();
+          teardownReveals();
+        };
+      }
+      if (isArtifact && hasST) {
+        return mountArtifactChoreography({ isDesktop: true });
+      }
     });
 
     mm.add('(max-width: 59.99rem) and (prefers-reduced-motion: no-preference)', () => {
-      if (!isHome || !hasST) return;
-      return mountRevealChoreography({ isDesktop: false });
+      if (!hasST) return;
+      if (isHome) return mountRevealChoreography({ isDesktop: false });
+      if (isArtifact) return mountArtifactChoreography({ isDesktop: false });
     });
 
     mm.add('(prefers-reduced-motion: reduce)', () => {
@@ -1664,15 +1946,18 @@
       clearAllRevealProps();
       buildLifecycleConnectors();
       mountJourneyRail();
+      const teardownArtifactTracker = isArtifact ? mountArtifactSectionTracker() : () => {};
       window.addEventListener('scroll', updateProgressInstant, { passive: true });
       updateProgressInstant();
       return () => {
+        teardownArtifactTracker();
         window.removeEventListener('scroll', updateProgressInstant);
       };
     });
   } else {
     buildLifecycleConnectors();
     mountJourneyRail();
+    if (isArtifact) mountArtifactSectionTracker();
     window.addEventListener('scroll', updateProgressInstant, { passive: true });
     updateProgressInstant();
   }

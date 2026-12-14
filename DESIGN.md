@@ -225,7 +225,7 @@ Physical reference: an engineering specification sheet and dimensional technical
 
 ## Motion
 
-- **Dial:** MOTION 3 (Expressive). Scoped strictly to Desktop Home (`>=60rem`, `prefers-reduced-motion: no-preference`) hybrid slide-deck stepping plus play-once progressive section choreography; mobile (`<60rem`), artifact pages, reduced motion, and Print/PDF remain calm and unobstructed. All GSAP choreography wrapped in `gsap.matchMedia()`.
+- **Dial:** MOTION 3 (Expressive). Desktop Home (`>=60rem`, `prefers-reduced-motion: no-preference`) runs hybrid slide-deck stepping plus play-once progressive reveals; Artifact pages run unobstructed free Lenis scrolling with play-once one-by-one section reveals, active `.quick-jump` tracking, and a wide-desktop right-edge chapter rail (`>=75rem`). Reduced motion and Print/PDF remain static and unobstructed. All GSAP choreography is wrapped in `gsap.matchMedia()`.
 - **Allowed motion (6 purposeful pieces + reading progress bar):**
   1. Desktop Home Hybrid Slide-Deck (`>=60rem`): smooth `lenis.scrollTo()` stepping (`560ms`, interruptible by keyboard/rail) across six balanced slides (`01` to `06`) on single-screen sections, with dynamic tall-section edge handoff (`#journey`, `#artifacts`, expanded `<details>` drawers) and a fixed right-edge `.slide-rail` at `>=85rem`.
   2. Progressive One-by-One Section Reveals: viewport-local GSAP `ScrollTrigger` entrances (`opacity` and `y`, preserving `visibility: visible` for keyboard `Tab` and screen readers) that leave Hero `#profile` (`data-slide="01"`) immediately painted at `opacity: 1`, cascade each unvisited section in smoothly one by one as it glides into view, and keep every visited section permanently at `opacity: 1` with zero flash or refresh when scrolling back.
