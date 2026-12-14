@@ -1,312 +1,669 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="E-Portfolio for SCST1133 Data Engineering Ecosystem">
-  <title>Muhammad Alief Akmal Shah | SCST1133 E-Portfolio</title>
-  <link rel="stylesheet" href="style.css">
-  <style>
-    :root {
-      --primary: #1e3a8a;
-      --primary-light: #3b82f6;
-      --text-main: #1f2937;
-      --text-muted: #6b7280;
-      --bg-main: #f8fafc;
-      --bg-card: #ffffff;
-      --border-color: #e2e8f0;
-      --accent: #0d9488;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", sans-serif;
-      line-height: 1.65;
-      color: var(--text-main);
-      background-color: var(--bg-main);
-      padding: 0;
-    }
-
-    header {
-      background: linear-gradient(135deg, #1e3a8a 0%, #172554 100%);
-      color: #ffffff;
-      padding: 3rem 1.5rem 2.5rem;
-      text-align: center;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-    }
-
-    header h1 {
-      font-size: 2.25rem;
-      font-weight: 700;
-      letter-spacing: -0.025em;
-      margin-bottom: 0.5rem;
-    }
-
-    header p {
-      font-size: 1.1rem;
-      color: #cbd5e1;
-      font-weight: 400;
-      margin-bottom: 1.5rem;
-    }
-
-    nav {
-      display: flex;
-      justify-content: center;
-      gap: 1.25rem;
-      flex-wrap: wrap;
-    }
-
-    nav a {
-      color: #ffffff;
-      text-decoration: none;
-      font-weight: 500;
-      font-size: 0.95rem;
-      padding: 0.4rem 1rem;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.12);
-      transition: background 0.2s ease, transform 0.15s ease;
-    }
-
-    nav a:hover {
-      background: rgba(255, 255, 255, 0.25);
-      transform: translateY(-1px);
-    }
-
-    main {
-      max-width: 900px;
-      margin: 2.5rem auto;
-      padding: 0 1.5rem;
-      display: flex;
-      flex-direction: column;
-      gap: 2.5rem;
-    }
-
-    section {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 2rem;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-    }
-
-    section h2 {
-      font-size: 1.5rem;
-      color: var(--primary);
-      margin-bottom: 1rem;
-      padding-bottom: 0.5rem;
-      border-bottom: 2px solid #e0e7ff;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .badge-container {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-top: 1rem;
-    }
-
-    .badge {
-      display: inline-block;
-      background-color: #f1f5f9;
-      color: #334155;
-      font-size: 0.85rem;
-      font-weight: 500;
-      padding: 0.3rem 0.75rem;
-      border-radius: 6px;
-      border: 1px solid #cbd5e1;
-    }
-
-    article {
-      margin-top: 1.5rem;
-      padding: 1.5rem;
-      border-radius: 8px;
-      background-color: #f8fafc;
-      border: 1px solid var(--border-color);
-    }
-
-    article h3 {
-      font-size: 1.2rem;
-      color: #0f172a;
-      margin-bottom: 0.75rem;
-    }
-
-    .image-placeholder {
-      width: 100%;
-      height: 240px;
-      background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
-      border-radius: 6px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: #475569;
-      margin: 1rem 0;
-      border: 2px dashed #94a3b8;
-      text-align: center;
-      padding: 1rem;
-    }
-
-    .image-placeholder p {
-      font-size: 0.9rem;
-      color: #64748b;
-      margin-top: 0.25rem;
-    }
-
-    .work-meta {
-      list-style: none;
-      margin: 1rem 0;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 0.75rem;
-    }
-
-    .work-meta li {
-      font-size: 0.9rem;
-      background: #ffffff;
-      padding: 0.5rem 0.75rem;
-      border-radius: 6px;
-      border: 1px solid #e2e8f0;
-    }
-
-    .work-meta strong {
-      color: var(--primary);
-    }
-
-    .reflection-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 1.25rem;
-      margin-top: 1rem;
-    }
-
-    .reflection-card {
-      background: #f8fafc;
-      padding: 1.25rem;
-      border-radius: 8px;
-      border-left: 4px solid var(--accent);
-    }
-
-    .reflection-card h4 {
-      font-size: 1rem;
-      color: #0f172a;
-      margin-bottom: 0.5rem;
-    }
-
-    footer {
-      text-align: center;
-      padding: 2.5rem 1.5rem;
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      border-top: 1px solid var(--border-color);
-      background-color: #ffffff;
-      margin-top: 3rem;
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>Muhammad Alief Akmal Shah bin Mahzan | SCST1133 Data Engineering E-Portfolio</title>
+  <meta name="description" content="SCST1133 Data Engineering Ecosystem e-portfolio: profile, learning journey, artifact evidence, reflections, and course summary.">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('scst1133_theme');
+        var dark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#0A1F19' : '#FFFFFF');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.8/dist/lenis.css">
+  <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
-  <header>
-    <h1>Muhammad Alief Akmal Shah</h1>
-    <p>SCST1133 Data Engineering Ecosystem &bull; Universiti Teknologi Malaysia</p>
-    <nav>
-      <a href="#about">About</a>
-      <a href="#work">Selected Work</a>
-      <a href="#reflection">Course Reflection</a>
-    </nav>
+<body id="top" data-page="home" data-root="">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header site-header--home">
+    <div class="container">
+      <a class="brand" href="#top" aria-label="SCST1133 E-Portfolio, back to top">
+        <span class="brand-logo-plate">
+          <img class="brand-logo" src="assets/utm-fc-logo.png" width="389" height="130" alt="UTM Faculty of Computing">
+        </span>
+        <span class="brand-label">SCST1133</span>
+      </a>
+
+      <nav id="site-nav" class="site-nav" aria-label="Primary">
+        <ul>
+          <li><a href="#profile" aria-current="true">Profile</a></li>
+          <li><a href="#journey">Journey</a></li>
+          <li><a href="#artifacts">Artifacts</a></li>
+          <li><a href="#reflections">Reflections</a></li>
+          <li><a href="#summary">Summary</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn--icon theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode">
+          <svg class="lucide icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="lucide icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+        <button type="button" class="btn kbd-btn" data-palette-open aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">&#8984;K<span class="visually-hidden"> Quick jump</span></button>
+        <button type="button" class="btn menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobile-menu">
+          <i data-lucide="menu" aria-hidden="true"></i><span>Menu</span>
+        </button>
+      </div>
+    </div>
   </header>
 
-  <main>
-    <!-- Professional Profile Section -->
-    <section id="about">
-      <h2>Professional Profile</h2>
-      <p>
-        I am a dedicated undergraduate studying <strong>Bachelor of Computer Science (Data Engineering)</strong> at 
-        <strong>Universiti Teknologi Malaysia (UTM)</strong>. My academic pursuits center around data pipeline architecture, 
-        systems programming, database design, and practical AIoT implementations.
-      </p>
-      <p style="margin-top: 0.75rem;">
-        Through the SCST1133 Data Engineering Ecosystem course, I explore how modern software engineering paradigms, 
-        design thinking frameworks, and scalable cloud/data storage infrastructures intersect to solve complex computational problems.
-      </p>
-      <div class="badge-container">
-        <span class="badge">Data Engineering</span>
-        <span class="badge">C++ &amp; Python</span>
-        <span class="badge">SQL &amp; Relational Modeling</span>
-        <span class="badge">Design Thinking</span>
-        <span class="badge">Git &amp; GitHub</span>
+  <dialog id="mobile-menu" class="mobile-sheet" aria-labelledby="mobile-menu-title" data-lenis-prevent>
+    <div class="mobile-sheet-head">
+      <span id="mobile-menu-title" class="mobile-sheet-title">SCST1133 Navigation</span>
+      <button type="button" class="btn" data-menu-close aria-label="Close navigation menu">
+        <i data-lucide="x" aria-hidden="true"></i><span>Close</span>
+      </button>
+    </div>
+    <div class="mobile-sheet-body">
+      <nav aria-label="Mobile sections">
+        <ul class="mobile-sheet-list">
+          <li><a href="#profile">Profile</a></li>
+          <li><a href="#journey">Journey</a></li>
+          <li><a href="#artifacts">Artifacts</a></li>
+          <li><a href="#reflections">Reflections</a></li>
+          <li><a href="#summary">Summary</a></li>
+        </ul>
+      </nav>
+      <div class="mobile-sheet-actions">
+        <div class="mobile-sheet-row">
+          <button type="button" class="btn kbd-btn" data-palette-open>&#8984;K Quick Jump</button>
+          <button type="button" class="btn" data-print><i data-lucide="printer" aria-hidden="true"></i><span>Print / PDF</span></button>
+        </div>
+        <div class="mobile-sheet-row">
+          <a class="btn" href="https://github.com/aliefakmal15" rel="noopener" target="_blank"><span>GitHub</span><i data-lucide="external-link" aria-hidden="true"></i></a>
+          <a class="btn" href="https://www.linkedin.com/in/muhammad-alief-akmal-shah-bin-mahzan/" rel="noopener" target="_blank"><span>LinkedIn</span><i data-lucide="external-link" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <main id="main">
+    <!-- ===================== A1. Hero Dimensional Title Block ===================== -->
+    <section id="profile" class="hero" data-slide="01" data-slide-label="Profile" aria-labelledby="profile-title">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="title-block">
+            <div class="tb-main">
+              <h1 id="profile-title">Muhammad Alief Akmal Shah bin Mahzan</h1>
+              <p class="hero-role">Data Engineering Student, Faculty of Computing, UTM</p>
+              <p class="hero-summary">First-year Data Engineering undergraduate at Universiti Teknologi Malaysia (UTM) with a Foundation in Engineering from UiTM (CGPA 4.00). I build data-driven software and analyze datasets to solve practical problems, from coursework pipelines to the Skilytics reskilling app built for SDC Hackathon 2026. This portfolio documents my SCST1133 learning progress, project evidence, and reflections.</p>
+              <div class="hero-actions">
+                <a class="btn btn--primary" href="#artifacts">Inspect Artifacts</a>
+                <a class="text-link" href="#journey">Read Learning Journey</a>
+              </div>
+            </div>
+
+            <ul class="tb-clos" aria-label="Course learning outcomes">
+              <li>
+                <span class="spec-key">CLO1</span>
+                <span class="clo-verb">Explain</span> basic concepts of information technology and their role in supporting data-driven systems through systems thinking.
+              </li>
+              <li>
+                <span class="spec-key">CLO2</span>
+                <span class="clo-verb">Construct</span> a basic data engineering lifecycle by applying appropriate technologies, best practices and industry standards.
+              </li>
+              <li>
+                <span class="spec-key">CLO3</span>
+                <span class="clo-verb">Develop</span> a prototype that addresses the data engineering ecosystem by applying the data engineering lifecycle while demonstrating ethical principles and professional responsibilities.
+              </li>
+            </ul>
+          </div>
+
+          <aside class="portrait-plate" aria-label="Student profile dossier">
+            <img class="hero-photo" src="assets/profile.webp" width="853" height="1280" alt="Portrait of Muhammad Alief Akmal Shah bin Mahzan" fetchpriority="high">
+            <dl class="plate-meta">
+              <dt>Programme</dt>
+              <dd>Bachelor in Computer Science (Data Engineering) With Honours</dd>
+              <dt>Profiles</dt>
+              <dd class="plate-links">
+                <a class="text-link" href="https://github.com/aliefakmal15" rel="noopener" target="_blank"><span>GitHub</span><i data-lucide="external-link" aria-hidden="true"></i></a>
+                <a class="text-link" href="https://www.linkedin.com/in/muhammad-alief-akmal-shah-bin-mahzan/" rel="noopener" target="_blank"><span>LinkedIn</span><i data-lucide="external-link" aria-hidden="true"></i></a>
+              </dd>
+            </dl>
+          </aside>
+        </div>
       </div>
     </section>
 
-    <!-- Selected Work Section -->
-    <section id="work">
-      <h2>Selected Work</h2>
-      <article>
-        <h3>Design Thinking &amp; Figma Prototype</h3>
-        <p>
-          This project applies human-centered design principles to conceptualize and prototype an intuitive digital interface 
-          aimed at streamlining data workflows and user interactions.
-        </p>
+    <div class="slide-group" data-slide="02" data-slide-label="Lifecycle &amp; Skills">
+      <!-- ===================== A2. Interactive Data Engineering Lifecycle Schematic ===================== -->
+      <section id="lifecycle" class="lifecycle-band" aria-labelledby="lifecycle-title">
+      <div class="container">
+        <div class="lifecycle-shell" data-lifecycle>
+          <div class="lifecycle-head">
+            <div class="lifecycle-title-group">
+              <h2 id="lifecycle-title">Data Engineering Lifecycle</h2>
+              <p id="lifecycle-caption" class="lifecycle-caption" data-default="Stages 01 to 04: select or hover any stage to inspect its scope." aria-live="polite">Stages 01 to 04: select or hover any stage to inspect its scope.</p>
+            </div>
+          </div>
 
-        <!-- Image container with fallback placeholder -->
-        <div class="image-placeholder">
-          <img src="images/project-screenshot.png" 
-               alt="Screenshot of Figma prototype" 
-               style="max-width: 100%; max-height: 220px; object-fit: contain; display: block;"
-               onerror="this.style.display='none';">
-          <span><strong>Prototype Screenshot</strong></span>
-          <p>Place your exported UI screenshot inside <code>images/project-screenshot.png</code></p>
+          <div class="lifecycle-stage-wrap">
+            <svg class="lifecycle-svg" data-lifecycle-svg aria-hidden="true" focusable="false"></svg>
+            <div class="lifecycle-stage-grid" role="group" aria-label="Lifecycle stages">
+              <button type="button" class="lifecycle-node" data-stage="1" data-caption="01 Ingest: APIs, web scraping, CSV and JSON extraction, schema validation." aria-pressed="false">
+                <span class="lifecycle-node-idx">01</span>
+                <span class="lifecycle-node-name">Ingest</span>
+                <span class="lifecycle-node-sub">Source extraction</span>
+              </button>
+              <button type="button" class="lifecycle-node" data-stage="2" data-caption="02 Store: relational SQL databases, object storage, data lakes, and warehouses." aria-pressed="false">
+                <span class="lifecycle-node-idx">02</span>
+                <span class="lifecycle-node-name">Store</span>
+                <span class="lifecycle-node-sub">Structured persistence</span>
+              </button>
+              <button type="button" class="lifecycle-node" data-stage="3" data-caption="03 Transform: cleaning, normalization, ETL and ELT pipelines in SQL and Python." aria-pressed="false">
+                <span class="lifecycle-node-idx">03</span>
+                <span class="lifecycle-node-name">Transform</span>
+                <span class="lifecycle-node-sub">Modeling &amp; cleaning</span>
+              </button>
+              <button type="button" class="lifecycle-node" data-stage="4" data-caption="04 Serve &amp; Govern: dashboards, ML features, lineage, privacy, and ethics." aria-pressed="false">
+                <span class="lifecycle-node-idx">04</span>
+                <span class="lifecycle-node-name">Serve &amp; Govern</span>
+                <span class="lifecycle-node-sub">Delivery &amp; ethics</span>
+              </button>
+            </div>
+          </div>
         </div>
-
-        <ul class="work-meta">
-          <li><strong>Role:</strong> UI/UX Prototyping &amp; Flow Design</li>
-          <li><strong>Tools:</strong> Figma, Design Thinking Canvas</li>
-          <li><strong>Focus:</strong> User Empathy &amp; Interactive Flow</li>
-        </ul>
-
-        <p>
-          <strong>Contribution &amp; Key Insights:</strong> Facilitated user journey mapping, conducted empathy interviews 
-          to identify end-user friction points, and produced high-fidelity wireframes in Figma demonstrating seamless 
-          navigation across dashboards and data monitoring modules.
-        </p>
-      </article>
+      </div>
     </section>
 
-    <!-- Course Reflection Section -->
-    <section id="reflection">
-      <h2>Course Reflection</h2>
-      <p>
-        The SCST1133 Data Engineering Ecosystem module provides crucial foundations for understanding the complete life cycle 
-        of data—from collection, modeling, and processing to storage and front-end delivery.
-      </p>
-
-      <div class="reflection-grid">
-        <div class="reflection-card">
-          <h4>Core Learnings</h4>
-          <p>
-            Gained a deep appreciation for collaborative software engineering workflows, agile development methodologies, 
-            and how human-centered design complements back-end technical architectures.
-          </p>
+    <!-- ===================== A3. Profile Specification Matrix & Drawers ===================== -->
+    <section class="spec-matrix" aria-labelledby="skills-title">
+      <div class="container">
+        <h2 id="skills-title" class="visually-hidden">Technical Skills and Academic Records</h2>
+        <div class="skills-grid">
+          <div class="skills-col">
+            <h3>Data &amp; Databases</h3>
+            <ul class="tag-list">
+              <li class="tag">Data Analysis</li>
+              <li class="tag">Data Lifecycle</li>
+              <li class="tag">Storage &amp; Ingestion</li>
+              <li class="tag">Microsoft Excel</li>
+            </ul>
+          </div>
+          <div class="skills-col">
+            <h3>Programming</h3>
+            <ul class="tag-list">
+              <li class="tag">Python</li>
+              <li class="tag">C++</li>
+              <li class="tag">HTML &amp; CSS</li>
+              <li class="tag">Arduino</li>
+            </ul>
+          </div>
+          <div class="skills-col">
+            <h3>Tools &amp; Design</h3>
+            <ul class="tag-list">
+              <li class="tag">Git &amp; GitHub</li>
+              <li class="tag">Figma</li>
+              <li class="tag">Analytical Thinking</li>
+              <li class="tag">Problem-Solving</li>
+            </ul>
+          </div>
         </div>
 
-        <div class="reflection-card">
-          <h4>Areas for Improvement</h4>
-          <p>
-            Aiming to further refine end-to-end cloud pipeline automation, optimize SQL querying for distributed environments, 
-            and implement CI/CD checks for future data infrastructure projects.
-          </p>
+        <div class="extras">
+          <details>
+            <summary>Education, hackathons &amp; languages</summary>
+            <div class="details-body">
+              <p class="sublabel">Education</p>
+              <ul class="edu-list">
+                <li class="edu-item">
+                  <span class="edu-logo-plate">
+                    <img class="edu-logo" src="assets/utm-fc-logo.png" width="389" height="130" alt="" loading="lazy">
+                  </span>
+                  <span class="edu-text">Bachelor in Computer Science (Data Engineering) With Honours, Universiti Teknologi Malaysia (UTM), 2026 to Present</span>
+                </li>
+                <li class="edu-item">
+                  <span class="edu-logo-plate">
+                    <img class="edu-logo" src="assets/uitm-logo.png" width="850" height="366" alt="" loading="lazy">
+                  </span>
+                  <span class="edu-text">Foundation in Engineering (CGPA 4.00), Centre of Foundation Studies, Universiti Teknologi MARA (UiTM), 2025 to 2026</span>
+                </li>
+                <li class="edu-item">
+                  <span class="edu-logo-plate">
+                    <img class="edu-logo" src="assets/seratas-logo.png" width="258" height="317" alt="" loading="lazy">
+                  </span>
+                  <span class="edu-text">Sekolah Menengah Sains Raja Tun Azlan Shah (SERATAS), 2020 to 2024 (SPM: 6A 3B)</span>
+                </li>
+              </ul>
+              <p class="sublabel">Hackathons &amp; technical events</p>
+              <ul>
+                <li>SDC Hackathon 2026 (Participant, 19 Oct to 1 Nov 2026): 2-week hybrid AI hackathon by XMUM AI Club and Rotaract Club focused on UN Sustainable Development Goals</li>
+                <li>Arduino Showcase: practical microcontroller project building logical thinking and hardware problem-solving</li>
+              </ul>
+              <p class="sublabel">Languages</p>
+              <ul>
+                <li>Malay (Proficient), English (Intermediate), Japanese (Basic)</li>
+              </ul>
+            </div>
+          </details>
+          <details>
+            <summary>Additional: projects, awards, leadership</summary>
+            <div class="details-body">
+              <p class="sublabel">Featured hackathon project</p>
+              <article class="extra-project">
+                <img class="extra-cover" src="assets/evidence/sdc-hackathon-2026.png" width="1200" height="630" alt="SDC Hackathon 2026 cover: Build AI That Matters, 19 October to 1 November 2026" loading="lazy">
+                <div class="extra-project-body">
+                  <div class="extra-project-head">
+                    <strong class="extra-project-title">Skilytics</strong>
+                    <span class="extra-project-meta">SDC Hackathon 2026 Participant</span>
+                  </div>
+                  <p class="extra-project-desc">AI reskilling navigator for Malaysia that matches skills and interests to roles, surfaces skill gaps, and builds free, low-cost, and HRD Corp learning pathways grounded in DOSM labour data and Anthropic Economic Index data.</p>
+                  <div class="extra-project-links">
+                    <a class="text-link" href="https://skilytics.vercel.app/" rel="noopener" target="_blank"><span>Open Skilytics App</span><i data-lucide="external-link" aria-hidden="true"></i></a>
+                    <a class="text-link" href="https://sdchack.my/" rel="noopener" target="_blank"><span>SDC Hackathon 2026</span><i data-lucide="external-link" aria-hidden="true"></i></a>
+                  </div>
+                </div>
+              </article>
+              <p class="sublabel">Awards &amp; recognition</p>
+              <ul>
+                <li>Natural Sustainability Innovation Challenge 2023 (NaSIC), Silver Award</li>
+                <li>Foundation in Engineering, UiTM (2025 to 2026), CGPA 4.00</li>
+              </ul>
+              <p class="sublabel">Leadership &amp; co-curricular</p>
+              <ul>
+                <li>Student Sports Committee (Jawatankuasa Sukan Pelajar): supported organization and coordination of student sports programmes</li>
+                <li>Arduino Showcase: hands-on microcontroller demonstration and technical problem-solving</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <!-- ===================== B. Learning Journey ===================== -->
+    <section id="journey" class="section section--airy" data-slide="03" data-slide-label="Learning Journey" aria-labelledby="journey-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="journey-title">Learning Journey</h2>
+          <p>Six SCST1133 themes in sequence, mapping each learning stage to its course outcomes and supporting portfolio artifacts.</p>
+        </div>
+
+        <div class="journey-track">
+          <svg id="journey-transit-svg" aria-hidden="true" focusable="false"><path id="journey-path" d="" fill="none"/></svg>
+          <ol class="journey-list">
+
+            <li class="journey-station" id="theme-01" data-station="01">
+              <span class="journey-node" id="node-01" aria-hidden="true"></span>
+              <div class="station-body">
+                <div class="station-main">
+                  <div class="station-title"><span class="mono">01</span><h3>Foundations</h3></div>
+                  <p class="station-topic">Computing concepts and digital tools</p>
+                  <p>Covered core computing concepts, systems thinking, and technical tools used to document and share engineering work. I can explain how hardware, software, and structured workflows support reliable data-driven systems.</p>
+                </div>
+                <dl class="station-meta">
+                  <dt>Related CLO</dt>
+                  <dd><ul class="clo-list"><li class="clo">CLO1</li><li class="clo">CLO3</li></ul></dd>
+                  <dt>Evidence</dt>
+                  <dd><ul><li><a href="artifacts/presentations.html">06 Presentations</a></li></ul></dd>
+                  <dt>Leads into</dt>
+                  <dd><a href="#theme-02">02 Landscape</a></dd>
+                </dl>
+              </div>
+            </li>
+
+            <li class="journey-station" id="theme-02" data-station="02">
+              <span class="journey-node" id="node-02" aria-hidden="true"></span>
+              <div class="station-body">
+                <div class="station-main">
+                  <div class="station-title"><span class="mono">02</span><h3>Landscape</h3></div>
+                  <p class="station-topic">Data engineering and the data landscape</p>
+                  <p>Examined how data engineering fits into modern organizations and how raw application data moves through an end-to-end lifecycle. Through our S04-G5 Waze case study, I mapped how real-time crowdsourced inputs depend on disciplined architecture.</p>
+                </div>
+                <dl class="station-meta">
+                  <dt>Related CLO</dt>
+                  <dd><ul class="clo-list"><li class="clo">CLO1</li></ul></dd>
+                  <dt>Evidence</dt>
+                  <dd><ul><li><a href="artifacts/lifecycle-video.html">02 Data Engineering Lifecycle Video</a></li></ul></dd>
+                  <dt>Connected themes</dt>
+                  <dd><a href="#theme-01">01 Foundations</a>, <a href="#theme-03">03 Ecosystem</a></dd>
+                </dl>
+              </div>
+            </li>
+
+            <li class="journey-station" id="theme-03" data-station="03">
+              <span class="journey-node" id="node-03" aria-hidden="true"></span>
+              <div class="station-body">
+                <div class="station-main">
+                  <div class="station-title"><span class="mono">03</span><h3>Ecosystem</h3></div>
+                  <p class="station-topic">Industry roles, components, and collaboration</p>
+                  <p>Explored how practitioners apply structured thinking and engineering roles to operational problems. Dr. Zahari Othman's talk introduced metacognition and creative, critical, mathematical, and scientific thinking, with further industry sessions in progress.</p>
+                </div>
+                <dl class="station-meta">
+                  <dt>Related CLO</dt>
+                  <dd><ul class="clo-list"><li class="clo">CLO1</li><li class="clo">CLO3</li></ul></dd>
+                  <dt>Evidence</dt>
+                  <dd>
+                    <ul>
+                      <li><a href="artifacts/industry-talk.html">01 Industry Talk</a></li>
+                      <li><a href="artifacts/industry-visit.html">04 Industry Visit</a></li>
+                    </ul>
+                  </dd>
+                  <dt>Connected themes</dt>
+                  <dd><a href="#theme-02">02 Landscape</a>, <a href="#theme-04">04 Lifecycle</a></dd>
+                </dl>
+              </div>
+            </li>
+
+            <li class="journey-station" id="theme-04" data-station="04">
+              <span class="journey-node" id="node-04" aria-hidden="true"></span>
+              <div class="station-body">
+                <div class="station-main">
+                  <div class="station-title"><span class="mono">04</span><h3>Lifecycle</h3></div>
+                  <p class="station-topic">Data acquisition and engineering workflow</p>
+                  <p>Focused on moving data from generation into storage, ingestion pipelines, transformation, and serving. For our Waze lifecycle video, I analyzed Storage and Ingestion using Redis session caching, Cloud Storage, BigQuery schemas, and GeoRSS/JSON feeds.</p>
+                </div>
+                <dl class="station-meta">
+                  <dt>Related CLO</dt>
+                  <dd><ul class="clo-list"><li class="clo">CLO2</li></ul></dd>
+                  <dt>Evidence</dt>
+                  <dd>
+                    <ul>
+                      <li><a href="artifacts/lifecycle-video.html">02 Data Engineering Lifecycle Video</a></li>
+                      <li><a href="artifacts/data-acquisition.html">05 Data Acquisition Work</a></li>
+                    </ul>
+                  </dd>
+                  <dt>Connected themes</dt>
+                  <dd><a href="#theme-03">03 Ecosystem</a>, <a href="#theme-05">05 Responsibility</a></dd>
+                </dl>
+              </div>
+            </li>
+
+            <li class="journey-station" id="theme-05" data-station="05">
+              <span class="journey-node" id="node-05" aria-hidden="true"></span>
+              <div class="station-body">
+                <div class="station-main">
+                  <div class="station-title"><span class="mono">05</span><h3>Responsibility</h3></div>
+                  <p class="station-topic">Management, governance, and ethics</p>
+                  <p>Addresses data management, privacy, governance, and ethical responsibility across every lifecycle stage. This theme guides how I evaluate data sources, consent, and schema accountability as upcoming acquisition coursework progresses.</p>
+                </div>
+                <dl class="station-meta">
+                  <dt>Related CLO</dt>
+                  <dd><ul class="clo-list"><li class="clo">CLO1</li><li class="clo">CLO2</li></ul></dd>
+                  <dt>Evidence</dt>
+                  <dd><ul><li><a href="artifacts/data-acquisition.html">05 Data Acquisition Work</a></li></ul></dd>
+                  <dt>Connected themes</dt>
+                  <dd><a href="#theme-04">04 Lifecycle</a>, <a href="#theme-06">06 Innovation</a></dd>
+                </dl>
+              </div>
+            </li>
+
+            <li class="journey-station" id="theme-06" data-station="06">
+              <span class="journey-node" id="node-06" aria-hidden="true"></span>
+              <div class="station-body">
+                <div class="station-main">
+                  <div class="station-title"><span class="mono">06</span><h3>Innovation</h3></div>
+                  <p class="station-topic">Emerging areas and design thinking</p>
+                  <p>Connects data engineering principles to user-centered design thinking and applied AI systems. I will apply structured problem framing and prototyping here, building on experience from sustainability competitions and SDC Hackathon 2026.</p>
+                </div>
+                <dl class="station-meta">
+                  <dt>Related CLO</dt>
+                  <dd><ul class="clo-list"><li class="clo">CLO3</li></ul></dd>
+                  <dt>Evidence</dt>
+                  <dd><ul><li><a href="artifacts/design-thinking.html">03 Design Thinking &amp; Figma</a></li></ul></dd>
+                  <dt>Builds on</dt>
+                  <dd><a href="#theme-05">05 Responsibility</a></dd>
+                </dl>
+              </div>
+            </li>
+
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== C. Selected Work & Evidence ===================== -->
+    <section id="artifacts" class="section" data-slide="04" data-slide-label="Selected Work" aria-labelledby="artifacts-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="artifacts-title">Selected Work &amp; Evidence</h2>
+          <p>Six canonical SCST1133 deliverables with evidence and connected reflections. Filter by course learning outcome.</p>
+        </div>
+
+        <div class="filter-bar" role="group" aria-label="Filter artifacts by course learning outcome">
+          <button type="button" class="pill" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="pill" data-filter="clo1" aria-pressed="false">CLO1: Explain</button>
+          <button type="button" class="pill" data-filter="clo2" aria-pressed="false">CLO2: Construct</button>
+          <button type="button" class="pill" data-filter="clo3" aria-pressed="false">CLO3: Develop</button>
+        </div>
+        <p class="visually-hidden" aria-live="polite" data-filter-status></p>
+
+        <div class="artifact-tier artifact-tier--featured" data-tier="featured">
+          <p class="tier-heading">Published Evidence (01 to 02)</p>
+          <div class="artifact-grid-featured">
+            <article class="artifact-card" data-clo="clo1" data-status="published">
+              <div class="thumb-frame thumb-frame--duo">
+                <img class="thumb-poster" src="assets/evidence/industry-talk-1.webp" width="298" height="368" alt="Industry Talk 1 poster: Creative Thinking by Dr Zahari Othman" loading="lazy" data-fallback>
+                <img class="thumb-poster" src="assets/evidence/industry-talk-2.webp" width="899" height="1280" alt="Industry Talk 2 poster: Case Study ORTECH by Muhammad Haziq" loading="lazy" data-fallback>
+              </div>
+              <div class="card-body">
+                <div class="card-top">
+                  <div class="card-meta">
+                    <span class="card-num">01</span>
+                    <span class="status-badge status-badge--published">Published</span>
+                  </div>
+                  <ul class="clo-list"><li class="clo">CLO1</li></ul>
+                </div>
+                <h3>Industry Talk</h3>
+                <ul class="tag-list"><li class="tag">2 Sessions</li><li class="tag">Talk Notes</li></ul>
+                <p class="card-summary">Notes and analysis from two SCST1133 industry talk sessions: Creative Thinking (Dr Zahari Othman) and Case Study: ORTECH (Muhammad Haziq).</p>
+                <a class="card-link" href="artifacts/industry-talk.html">Inspect Industry Talks</a>
+              </div>
+            </article>
+
+            <article class="artifact-card" data-clo="clo2" data-status="published">
+              <div class="thumb-frame">
+                <img class="thumb" src="assets/evidence/data-lifecycle.webp" width="1920" height="1080" alt="Data engineering lifecycle case study frame" loading="lazy" data-fallback>
+              </div>
+              <div class="card-body">
+                <div class="card-top">
+                  <div class="card-meta">
+                    <span class="card-num">02</span>
+                    <span class="status-badge status-badge--published">Published</span>
+                  </div>
+                  <ul class="clo-list"><li class="clo">CLO2</li></ul>
+                </div>
+                <h3>Data Engineering Lifecycle Video</h3>
+                <ul class="tag-list"><li class="tag">Case Study: Waze</li><li class="tag">S04-G5</li><li class="tag">YouTube</li></ul>
+                <p class="card-summary">Group S04-G5 video analyzing Waze across the full data engineering lifecycle, with my section focused on Storage and Ingestion.</p>
+                <a class="card-link" href="artifacts/lifecycle-video.html">Inspect Lifecycle Video</a>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="artifact-tier artifact-tier--pending" data-tier="pending">
+          <p class="tier-heading">In-Progress Deliverables (03 to 06)</p>
+          <div class="artifact-ledger">
+            <article class="artifact-ledger-row" data-clo="clo3" data-status="in-progress">
+              <div class="card-top">
+                <div class="card-meta">
+                  <span class="card-num">03</span>
+                  <span class="status-badge status-badge--pending">In Progress</span>
+                </div>
+                <ul class="clo-list"><li class="clo">CLO3</li></ul>
+              </div>
+              <h3>Design Thinking &amp; Figma</h3>
+              <ul class="tag-list"><li class="tag">Workshop</li><li class="tag">Figma</li></ul>
+              <p class="card-summary">Empathy maps, problem framing, and interactive Figma prototype evidence for SCST1133.</p>
+              <a class="card-link" href="artifacts/design-thinking.html">Open draft page</a>
+            </article>
+
+            <article class="artifact-ledger-row" data-clo="clo1 clo3" data-status="in-progress">
+              <div class="card-top">
+                <div class="card-meta">
+                  <span class="card-num">04</span>
+                  <span class="status-badge status-badge--pending">In Progress</span>
+                </div>
+                <ul class="clo-list"><li class="clo">CLO1</li><li class="clo">CLO3</li></ul>
+              </div>
+              <h3>Industry Visit</h3>
+              <ul class="tag-list"><li class="tag">Field Notes</li></ul>
+              <p class="card-summary">Field observations on production data infrastructure, roles, and engineering collaboration.</p>
+              <a class="card-link" href="artifacts/industry-visit.html">Open draft page</a>
+            </article>
+
+            <article class="artifact-ledger-row" data-clo="clo2" data-status="in-progress">
+              <div class="card-top">
+                <div class="card-meta">
+                  <span class="card-num">05</span>
+                  <span class="status-badge status-badge--pending">In Progress</span>
+                </div>
+                <ul class="clo-list"><li class="clo">CLO2</li></ul>
+              </div>
+              <h3>Data Acquisition Work</h3>
+              <ul class="tag-list"><li class="tag">Code</li><li class="tag">Dataset</li></ul>
+              <p class="card-summary">Data acquisition scripts, cleaned sample schema tables, and source governance decisions.</p>
+              <a class="card-link" href="artifacts/data-acquisition.html">Open draft page</a>
+            </article>
+
+            <article class="artifact-ledger-row" data-clo="clo3" data-status="in-progress">
+              <div class="card-top">
+                <div class="card-meta">
+                  <span class="card-num">06</span>
+                  <span class="status-badge status-badge--pending">In Progress</span>
+                </div>
+                <ul class="clo-list"><li class="clo">CLO3</li></ul>
+              </div>
+              <h3>Presentations</h3>
+              <ul class="tag-list"><li class="tag">Slides</li><li class="tag">Communication</li></ul>
+              <p class="card-summary">Presentation slide decks, architecture visuals, and key communication takeaways.</p>
+              <a class="card-link" href="artifacts/presentations.html">Open draft page</a>
+            </article>
+          </div>
+        </div>
+
+        <p class="empty-state" data-filter-empty hidden>No artifacts match this CLO filter yet. Select All to view every deliverable.</p>
+      </div>
+    </section>
+
+    <!-- ===================== D. Artifact Reflections ===================== -->
+    <section id="reflections" class="section section--compact" data-slide="05" data-slide-label="Reflections" aria-labelledby="reflections-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="reflections-title">Artifact Reflections</h2>
+          <p>Each artifact concludes with five connected prose paragraphs covering contribution, learning, challenge, CLO evidence, and next steps.</p>
+        </div>
+        <ol class="reflection-index">
+          <li>
+            <a href="artifacts/industry-talk.html#thinking">
+              <span class="mono">01</span>
+              <strong>Industry Talk</strong>
+              <span class="refl-meta"><span class="status-badge status-badge--published">Published</span><span class="clo">CLO1</span></span>
+              <span class="focus">Metacognition and thinking frameworks from Dr. Zahari Othman's talk (Talk 2 pending).</span>
+              <span class="read">Read reflection</span>
+            </a>
+          </li>
+          <li>
+            <a href="artifacts/lifecycle-video.html#thinking">
+              <span class="mono">02</span>
+              <strong>Data Engineering Lifecycle Video</strong>
+              <span class="refl-meta"><span class="status-badge status-badge--published">Published</span><span class="clo">CLO2</span></span>
+              <span class="focus">Storage and Ingestion design in our S04-G5 Waze case study (Redis, Cloud Storage, BigQuery, GeoRSS/JSON).</span>
+              <span class="read">Read reflection</span>
+            </a>
+          </li>
+          <li>
+            <a href="artifacts/design-thinking.html#thinking">
+              <span class="mono">03</span>
+              <strong>Design Thinking &amp; Figma</strong>
+              <span class="refl-meta"><span class="status-badge status-badge--pending">In Progress</span><span class="clo">CLO3</span></span>
+              <span class="focus placeholder-text">Planned: user problem framing, prototype decisions, and CLO3 evidence.</span>
+              <span class="read">Read reflection</span>
+            </a>
+          </li>
+          <li>
+            <a href="artifacts/industry-visit.html#thinking">
+              <span class="mono">04</span>
+              <strong>Industry Visit</strong>
+              <span class="refl-meta"><span class="status-badge status-badge--pending">In Progress</span><span class="clo">CLO1</span><span class="clo">CLO3</span></span>
+              <span class="focus placeholder-text">Planned: field observations on production data infrastructure and team collaboration.</span>
+              <span class="read">Read reflection</span>
+            </a>
+          </li>
+          <li>
+            <a href="artifacts/data-acquisition.html#thinking">
+              <span class="mono">05</span>
+              <strong>Data Acquisition Work</strong>
+              <span class="refl-meta"><span class="status-badge status-badge--pending">In Progress</span><span class="clo">CLO2</span></span>
+              <span class="focus placeholder-text">Planned: ingestion scripts, schema cleaning, and source governance choices.</span>
+              <span class="read">Read reflection</span>
+            </a>
+          </li>
+          <li>
+            <a href="artifacts/presentations.html#thinking">
+              <span class="mono">06</span>
+              <strong>Presentations</strong>
+              <span class="refl-meta"><span class="status-badge status-badge--pending">In Progress</span><span class="clo">CLO3</span></span>
+              <span class="focus placeholder-text">Planned: structuring technical visuals and communicating engineering trade-offs.</span>
+              <span class="read">Read reflection</span>
+            </a>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===================== E. Course Learning Summary ===================== -->
+    <section id="summary" class="section section--airy" data-slide="06" data-slide-label="Summary" aria-labelledby="summary-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="summary-title">Course Learning Summary</h2>
+          <p>Current takeaways grounded in completed SCST1133 artifacts (Industry Talk and Data Engineering Lifecycle Video), updated as remaining deliverables are published.</p>
+        </div>
+        <div class="summary-grid">
+          <article class="summary-col">
+            <h3>Skills Gained</h3>
+            <p>Through Industry Talk 1 and our S04-G5 Waze lifecycle video, I strengthened my ability to break down data systems into clear engineering stages. Researching Waze's storage and ingestion architecture taught me how Redis session caching, Cloud Storage, BigQuery schemas, and GeoRSS/JSON feeds work together under live traffic load.</p>
+          </article>
+          <article class="summary-col">
+            <h3>Shift in Understanding</h3>
+            <p>Before SCST1133, I viewed data work mainly as writing analysis scripts on finished datasets. Studying Waze's crowdsourced pipeline and learning about metacognition from Dr. Zahari Othman shifted that view: reliable systems depend on checking our own reasoning and designing upstream storage and ingestion carefully before analysis begins.</p>
+          </article>
+          <article class="summary-col">
+            <h3>Areas to Develop Further</h3>
+            <p>In upcoming SCST1133 work, I want hands-on practice building ingestion scripts, Python and SQL transformations, and governance checks. I also plan to apply creative, critical, mathematical, and scientific thinking together when developing prototypes and optimizing data pipelines.</p>
+          </article>
         </div>
       </div>
     </section>
   </main>
 
-  <footer>
-    <p>&copy; 2026 Muhammad Alief Akmal Shah &bull; SCST1133 Data Engineering Ecosystem</p>
+  <nav class="slide-rail" aria-label="Section slides">
+    <button type="button" class="slide-rail-btn" data-slide-jump="01" aria-current="step" aria-label="Slide 01: Profile" title="Profile"><span class="slide-rail-num">01</span></button>
+    <button type="button" class="slide-rail-btn" data-slide-jump="02" aria-label="Slide 02: Lifecycle &amp; Skills" title="Lifecycle &amp; Skills"><span class="slide-rail-num">02</span></button>
+    <button type="button" class="slide-rail-btn" data-slide-jump="03" aria-label="Slide 03: Learning Journey" title="Learning Journey"><span class="slide-rail-num">03</span></button>
+    <button type="button" class="slide-rail-btn" data-slide-jump="04" aria-label="Slide 04: Selected Work" title="Selected Work"><span class="slide-rail-num">04</span></button>
+    <button type="button" class="slide-rail-btn" data-slide-jump="05" aria-label="Slide 05: Reflections" title="Reflections"><span class="slide-rail-num">05</span></button>
+    <button type="button" class="slide-rail-btn" data-slide-jump="06" aria-label="Slide 06: Summary" title="Summary"><span class="slide-rail-num">06</span></button>
+  </nav>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-links">
+        <a class="text-link" href="https://github.com/aliefakmal15/scst1133" rel="noopener" target="_blank"><span>GitHub repository</span><i data-lucide="external-link" aria-hidden="true"></i></a>
+        <a class="text-link" href="#top"><i data-lucide="arrow-up" aria-hidden="true"></i><span>Back to top</span></a>
+      </div>
+      <button type="button" class="btn" data-print><i data-lucide="printer" aria-hidden="true"></i><span>Print / Save PDF</span></button>
+      <small>SCST1133 Data Engineering Ecosystem, Faculty of Computing, UTM</small>
+    </div>
   </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.8/dist/lenis.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/Flip.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/lucide@1.89.0/dist/umd/lucide.min.js"></script>
+  <script defer src="js/main.js"></script>
 </body>
 </html>
