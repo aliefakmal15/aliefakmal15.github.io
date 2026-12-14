@@ -1445,13 +1445,13 @@
   const playVisibleArtifactGroups = () => {
     if (!isArtifact || !hasGsap || !activeArtifactGroups.length) return;
     const vh = window.innerHeight;
-    let offsetItems = 0;
+    let step = 0;
     activeArtifactGroups.forEach((group) => {
       if (!group.trigger || group.revealed) return;
       const rect = group.trigger.getBoundingClientRect();
       if (rect.top < vh * 0.96 && rect.bottom > 0) {
-        const played = playGroup(group, activeRevealConfig, { delay: offsetItems * activeRevealConfig.stagger });
-        offsetItems += played;
+        playGroup(group, activeRevealConfig, { delay: step * 0.1 });
+        step += 1;
       }
     });
   };
@@ -1534,7 +1534,18 @@
     const hashTarget = window.location.hash && window.location.hash.length > 1
       ? document.querySelector(window.location.hash)
       : null;
-    const hashLimitY = hashTarget ? hashTarget.getBoundingClientRect().top + window.scrollY + vh : -1;
+
+    if (hashTarget) {
+      // Align immediately to the hash target below the sticky header so native smooth-scroll and Lenis never fight.
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const destY = Math.min(maxScroll, Math.max(0, Math.round(hashTarget.getBoundingClientRect().top + window.scrollY + headerOffset())));
+      if (lenis && typeof lenis.scrollTo === 'function') {
+        lenis.scrollTo(destY, { immediate: true, force: true });
+      } else {
+        window.scrollTo(0, destY);
+      }
+      syncArtifactSectionExternal(hashTarget.id);
+    }
 
     // Smooth opening cascade for the artifact header on initial arrival at top of page.
     if (!hashTarget && window.scrollY < 40 && mainEl) {
@@ -1563,15 +1574,21 @@
       }
     }
 
+    let arrivalStep = 0;
     groups.forEach((group) => {
-      // Animate elements already near the first screen gently in on arrival instead of leaving a dead gap.
       const rect = group.trigger.getBoundingClientRect();
-      if (hashLimitY >= 0 && rect.top + window.scrollY <= hashLimitY) {
+
+      // Keep any content already scrolled above the landing viewport permanently visible when scrolling back up.
+      if (rect.bottom <= 0 || rect.top < -24) {
         group.revealed = true;
         return;
       }
-      if (rect.top < vh * 0.96) {
-        playGroup(group, { y: 18, duration: 0.48, stagger: cfg.stagger }, { delay: 0.14 });
+
+      // Cascade elements visible in the landing viewport smoothly one by one (both top-of-page and #thinking arrivals).
+      if (rect.top < vh * 0.94) {
+        const delay = hashTarget ? (0.06 + arrivalStep * 0.11) : (0.14 + arrivalStep * 0.09);
+        playGroup(group, { y: 26, duration: 0.5, stagger: cfg.stagger }, { delay });
+        arrivalStep += 1;
         return;
       }
 
@@ -1584,7 +1601,7 @@
 
       const st = ScrollTrigger.create({
         trigger: group.trigger,
-        start: 'top 84%',
+        start: 'top 86%',
         end: 'bottom 8%',
         onEnter: revealOnce,
         onEnterBack: revealOnce,
