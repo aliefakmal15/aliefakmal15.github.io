@@ -20,6 +20,8 @@
   const header = document.querySelector('.site-header');
   const headerOffset = () => -((header ? header.offsetHeight : 64) + 16);
   const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const isFinePointer = () => finePointerQuery.matches;
   let motionEnabled = !reducedQuery.matches;
   let lenis = null;
   let isStepping = false;
@@ -492,7 +494,7 @@
       lifecycleSvg.innerHTML = '';
 
       const wrap = lifecycleSvg.parentElement;
-      if (!wrap || window.innerWidth < 768) return;
+      if (!wrap || window.innerWidth < 960) return;
 
       const wrapRect = wrap.getBoundingClientRect();
       if (!wrapRect.width || !wrapRect.height) return;
@@ -1464,6 +1466,31 @@
     });
   };
 
+  const bindBottomRevealGuard = (groups, cfg, shouldSkip) => {
+    const flushVisible = () => {
+      const vh = window.innerHeight;
+      const nearBottom = vh + window.scrollY >= document.documentElement.scrollHeight - 48;
+      groups.forEach((group) => {
+        if (!group.trigger || group.revealed || (shouldSkip && shouldSkip(group))) return;
+        const rect = group.trigger.getBoundingClientRect();
+        if (rect.top < (nearBottom ? vh : vh * 0.92)) {
+          playGroup(group, cfg);
+        }
+      });
+    };
+    const onScroll = () => {
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 48) {
+        flushVisible();
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    if (hasST) ScrollTrigger.addEventListener('scrollEnd', flushVisible);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (hasST) ScrollTrigger.removeEventListener('scrollEnd', flushVisible);
+    };
+  };
+
   const mountRevealChoreography = ({ isDesktop }) => {
     if (!isHome || !hasGsap || !hasST) return () => {};
 
@@ -1473,7 +1500,7 @@
 
     const cfg = isDesktop
       ? { y: 26, duration: 0.5, stagger: 0.075 }
-      : { y: 20, duration: 0.42, stagger: 0.065 };
+      : { y: 14, duration: 0.36, stagger: 0.045 };
     activeRevealConfig = cfg;
 
     const groups = getSlideRevealGroups(isDesktop);
@@ -1498,13 +1525,23 @@
 
       const st = ScrollTrigger.create({
         trigger: group.trigger,
-        start: 'top 86%',
+        start: isDesktop ? 'top 86%' : 'top 90%',
         end: 'bottom 8%',
         onEnter: revealOnce,
         onEnterBack: revealOnce,
+        onLeave: revealOnce,
+        onRefresh: (self) => {
+          if (self.isActive || self.progress > 0) revealOnce();
+        },
       });
       activeRevealTriggers.push(st);
     });
+
+    const teardownBottomGuard = bindBottomRevealGuard(
+      groups,
+      cfg,
+      (group) => isStepping || isHashJumping || (group.isArtifactsTier && isFiltering)
+    );
 
     const onMainFocusIn = (e) => {
       const focusEl = e.target;
@@ -1522,6 +1559,7 @@
     ScrollTrigger.refresh();
 
     return () => {
+      teardownBottomGuard();
       if (mainEl) mainEl.removeEventListener('focusin', onMainFocusIn);
       activeRevealTriggers.forEach((st) => st.kill());
       activeRevealTriggers = [];
@@ -1612,7 +1650,7 @@
 
     const cfg = isDesktop
       ? { y: 30, duration: 0.54, stagger: 0.08 }
-      : { y: 22, duration: 0.44, stagger: 0.065 };
+      : { y: 14, duration: 0.36, stagger: 0.045 };
     activeRevealConfig = cfg;
 
     const groups = getArtifactRevealGroups();
@@ -1630,7 +1668,7 @@
       if (lenis && typeof lenis.scrollTo === 'function') {
         lenis.scrollTo(destY, { immediate: true, force: true });
       } else {
-        window.scrollTo(0, destY);
+        window.scrollTo({ top: destY, behavior: 'auto' });
       }
       syncArtifactSectionExternal(hashTarget.id);
     }
@@ -1648,12 +1686,12 @@
       if (heroEls.length) {
         gsap.fromTo(
           heroEls,
-          { opacity: 0, y: 14 },
+          { opacity: 0, y: isDesktop ? 14 : 10 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.42,
-            stagger: 0.05,
+            duration: isDesktop ? 0.42 : 0.32,
+            stagger: isDesktop ? 0.05 : 0.035,
             ease: 'power3.out',
             overwrite: 'auto',
             clearProps: 'opacity,transform',
@@ -1674,8 +1712,14 @@
 
       // Cascade elements visible in the landing viewport smoothly one by one (both top-of-page and #thinking arrivals).
       if (rect.top < vh * 0.94) {
-        const delay = hashTarget ? (0.06 + arrivalStep * 0.11) : (0.14 + arrivalStep * 0.09);
-        playGroup(group, { y: 26, duration: 0.5, stagger: cfg.stagger }, { delay });
+        const delay = hashTarget
+          ? (0.05 + arrivalStep * (isDesktop ? 0.11 : 0.07))
+          : (0.1 + arrivalStep * (isDesktop ? 0.09 : 0.06));
+        playGroup(
+          group,
+          { y: isDesktop ? 26 : 14, duration: isDesktop ? 0.5 : 0.36, stagger: cfg.stagger },
+          { delay }
+        );
         arrivalStep += 1;
         return;
       }
@@ -1689,13 +1733,19 @@
 
       const st = ScrollTrigger.create({
         trigger: group.trigger,
-        start: 'top 86%',
+        start: isDesktop ? 'top 86%' : 'top 90%',
         end: 'bottom 8%',
         onEnter: revealOnce,
         onEnterBack: revealOnce,
+        onLeave: revealOnce,
+        onRefresh: (self) => {
+          if (self.isActive || self.progress > 0) revealOnce();
+        },
       });
       activeArtifactTriggers.push(st);
     });
+
+    const teardownBottomGuard = bindBottomRevealGuard(groups, cfg, null);
 
     const reflParas = qsa(mainEl, '.reflection p[data-dimension]');
     reflParas.forEach((p) => {
@@ -1723,6 +1773,7 @@
     ScrollTrigger.refresh();
 
     return () => {
+      teardownBottomGuard();
       if (mainEl) mainEl.removeEventListener('focusin', onMainFocusIn);
       reflParas.forEach((p) => p.classList.remove('is-reading'));
       activeArtifactTriggers.forEach((st) => st.kill());
@@ -2187,6 +2238,7 @@
     const artifactsSlide = document.getElementById('artifacts');
     let artifactsFilterChapter = CLO_CHAPTER_MAP[initialClo || 'all'] || 'copper';
     let previewChapter = null;
+    let paintedChapter = null;
     let lastWeights = { [document.documentElement.dataset.chapter || 'emerald']: 1 };
     let rafPending = false;
 
@@ -2242,9 +2294,10 @@
       }
 
       const dominantChapter = effectiveSlideChapter(slides[activeIdx]);
+      const scrubAura = motionEnabled && isFinePointer();
       const weights = {};
 
-      if (!motionEnabled) {
+      if (!scrubAura) {
         weights[dominantChapter] = 1;
       } else {
         const nextRect = rects[activeIdx + 1];
@@ -2269,7 +2322,10 @@
 
       lastWeights = weights;
       setRootChapter(dominantChapter);
-      paintWeights(weights, { scrub: motionEnabled });
+      if (scrubAura || paintedChapter !== dominantChapter) {
+        paintedChapter = dominantChapter;
+        paintWeights(weights, { scrub: scrubAura });
+      }
     };
 
     const scheduleScrollSync = () => {
@@ -2326,6 +2382,22 @@
     const originalText = titleEl.textContent.trim();
     if (!originalText) return () => {};
 
+    // Skip 38-span character DOM splitting on touch devices; run one lightweight GPU settle instead.
+    const finePointer = isFinePointer();
+    if (!finePointer) {
+      let touchTween = null;
+      if (hasGsap) {
+        touchTween = gsap.fromTo(
+          titleEl,
+          { y: 6 },
+          { y: 0, duration: 0.36, ease: 'power3.out', clearProps: 'transform' }
+        );
+      }
+      return () => {
+        if (touchTween) touchTween.kill();
+      };
+    }
+
     titleEl.setAttribute('aria-label', originalText);
     const frag = document.createDocumentFragment();
     const tokens = originalText.split(/(\s+)/);
@@ -2367,16 +2439,6 @@
         { y: 5 },
         { y: 0, duration: 0.48, stagger: 0.012, ease: 'power3.out', clearProps: 'transform' }
       );
-    }
-
-    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    if (!finePointer) {
-      return () => {
-        if (arrivalTween) arrivalTween.kill();
-        traceEl.remove();
-        titleEl.removeAttribute('aria-label');
-        titleEl.textContent = originalText;
-      };
     }
 
     let metricsDirty = true;
@@ -2682,7 +2744,8 @@
       motionEnabled = true;
       let onTick = null;
 
-      if (hasLenis) {
+      // Run Lenis smooth wheel on fine-pointer desktop only; keep native touch momentum on phones and iPads.
+      if (hasLenis && isFinePointer()) {
         lenis = new Lenis({ autoRaf: false });
         if (hasST) lenis.on('scroll', ScrollTrigger.update);
         onTick = (time) => { lenis.raf(time * 1000); };
@@ -2731,25 +2794,33 @@
       };
     });
 
-    mm.add('(min-width: 60rem) and (prefers-reduced-motion: no-preference)', () => {
-      if (isHome) {
-        const teardownReveals = hasST ? mountRevealChoreography({ isDesktop: true }) : () => {};
-        const teardownDeck = mountDesktopSlideDeck();
-        return () => {
-          teardownDeck();
-          teardownReveals();
-        };
+    mm.add(
+      {
+        isDesktopPointer: '(min-width: 60rem) and (hover: hover) and (pointer: fine)',
+        allowMotion: '(prefers-reduced-motion: no-preference)',
+      },
+      (ctx) => {
+        const { isDesktopPointer, allowMotion } = ctx.conditions;
+        if (!allowMotion) return;
+        if (isDesktopPointer) {
+          if (isHome) {
+            const teardownReveals = hasST ? mountRevealChoreography({ isDesktop: true }) : () => {};
+            const teardownDeck = mountDesktopSlideDeck();
+            return () => {
+              teardownDeck();
+              teardownReveals();
+            };
+          }
+          if (isArtifact && hasST) {
+            return mountArtifactChoreography({ isDesktop: true });
+          }
+          return;
+        }
+        if (!hasST) return;
+        if (isHome) return mountRevealChoreography({ isDesktop: false });
+        if (isArtifact) return mountArtifactChoreography({ isDesktop: false });
       }
-      if (isArtifact && hasST) {
-        return mountArtifactChoreography({ isDesktop: true });
-      }
-    });
-
-    mm.add('(max-width: 59.99rem) and (prefers-reduced-motion: no-preference)', () => {
-      if (!hasST) return;
-      if (isHome) return mountRevealChoreography({ isDesktop: false });
-      if (isArtifact) return mountArtifactChoreography({ isDesktop: false });
-    });
+    );
 
     mm.add('(prefers-reduced-motion: reduce)', () => {
       motionEnabled = false;
