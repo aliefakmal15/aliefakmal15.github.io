@@ -157,6 +157,14 @@
   }
 
   document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const outcome = e.target.closest('a[data-outcome]');
+    if (outcome) {
+      e.preventDefault();
+      applyCloFilter(outcome.dataset.outcome, { animate: false });
+      scrollToHash('#artifacts');
+      return;
+    }
     const anchor = e.target.closest('a[href^="#"]');
     if (!anchor) return;
     const href = anchor.getAttribute('href');
@@ -358,6 +366,88 @@
     });
   }
 
+  const deck = document.querySelector('.portrait-plate');
+  if (deck) {
+    const stack = deck.querySelector('.deck-stack');
+    const cards = [...stack.querySelectorAll('.deck-card')];
+    const controls = deck.querySelector('.deck-controls');
+    const status = controls.querySelector('[role="status"]');
+    const next = controls.querySelector('[data-next]');
+    const prev = controls.querySelector('[data-prev]');
+    let current = 0;
+    let startX = null;
+
+    const turn = (step) => {
+      const outgoing = cards[current];
+      const from = outgoing.style.transform || 'none';
+      outgoing.style.transform = '';
+      startX = null;
+      if (outgoing.contains(document.activeElement)) (step > 0 ? next : prev).focus({ preventScroll: true });
+      current = (current + step + cards.length) % cards.length;
+      const active = cards[current];
+      cards.forEach((card, index) => {
+        card.getAnimations().forEach((animation) => animation.cancel());
+        card.inert = card !== active;
+        card.dataset.depth = (index - current + cards.length) % cards.length;
+      });
+      status.textContent = `${current + 1} / ${cards.length} · ${active.dataset.title}`;
+      const nextTitle = cards[(current + 1) % cards.length].dataset.title;
+      next.querySelector('.deck-next-title').textContent = nextTitle;
+      next.setAttribute('aria-label', `Next card, ${nextTitle}`);
+      if (reducedQuery.matches) return;
+
+      const timing = { duration: 440, easing: 'cubic-bezier(.22, .72, .18, 1)' };
+      if (!step) {
+        cards.slice(1, 3).forEach((card) => card.animate([{ transform: 'none' }, {}], timing));
+        return;
+      }
+      outgoing.animate([
+        { transform: from, opacity: 1, visibility: 'visible', zIndex: 1 },
+        { transform: `perspective(850px) translateX(${-step * 29}%) rotateY(${step * 58}deg) rotateZ(${-step * 7}deg)`,
+          opacity: 0, visibility: 'visible', zIndex: 1 }
+      ], { ...timing, duration: 310 });
+      active.animate([
+        { transform: `perspective(850px) translateX(${step * 7}%) rotateY(${-step * 14}deg) rotateZ(${step * 5}deg) scale(.94)` },
+        { transform: 'none' }
+      ], timing);
+    };
+
+    prev.addEventListener('click', () => turn(-1));
+    next.addEventListener('click', () => turn(1));
+    deck.addEventListener('keydown', (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        turn(event.key === 'ArrowLeft' ? -1 : 1);
+      }
+    });
+    stack.addEventListener('pointerdown', (event) => {
+      if (!event.isPrimary || event.button !== 0 || event.target.closest('a')) return;
+      stack.setPointerCapture(event.pointerId);
+      startX = event.clientX;
+    });
+    stack.addEventListener('pointermove', (event) => {
+      if (startX === null || !event.isPrimary || reducedQuery.matches) return;
+      const delta = Math.max(-80, Math.min(80, event.clientX - startX));
+      cards[current].style.transform = `perspective(850px) translateX(${delta / 2}px) rotateY(${-delta / 4}deg)`;
+    });
+    stack.addEventListener('lostpointercapture', (event) => {
+      if (startX === null || !event.isPrimary) return;
+      const card = cards[current];
+      const from = card.style.transform;
+      card.style.transform = '';
+      if (from && !reducedQuery.matches) card.animate([{ transform: from }, { transform: 'none' }], { duration: 180, easing: 'ease-out' });
+      startX = null;
+    });
+    stack.addEventListener('pointerup', (event) => {
+      if (startX === null || !event.isPrimary) return;
+      const delta = event.clientX - startX;
+      if (Math.abs(delta) > 40) turn(delta < 0 ? 1 : -1);
+    });
+    controls.hidden = false;
+    turn(0);
+  }
+
   /* ---------- 4. Full-Width Interactive Lifecycle Schematic ---------- */
   const lifecycleEl = document.querySelector('[data-lifecycle]');
   const lifecycleSvg = lifecycleEl ? lifecycleEl.querySelector('[data-lifecycle-svg]') : null;
@@ -371,7 +461,7 @@
   let buildLifecycleConnectors = () => {};
 
   if (lifecycleEl && lifecycleNodes.length) {
-    const defaultCap = lifecycleCaption?.dataset.default || lifecycleCaption?.textContent || '';
+    const defaultCap = lifecycleCaption?.textContent || '';
     const STAGE_SEGS = { '1': ['1'], '2': ['1', '2'], '3': ['2', '3'], '4': ['3'] };
     let pinnedStage = null;
     let hoveredStage = null;
@@ -443,9 +533,14 @@
       const stageAccent = activeBtn?.dataset.stageAccent || 'cyan';
       lifecycleEl.dataset.stageAccent = stageAccent;
 
-      if (lifecycleCaption) {
-        lifecycleCaption.textContent = activeBtn ? activeBtn.dataset.caption : defaultCap;
+      const caption = activeBtn ? activeBtn.dataset.caption : defaultCap;
+      if (lifecycleCaption && lifecycleCaption.textContent !== caption) {
+        lifecycleCaption.textContent = caption;
         lifecycleCaption.classList.toggle('is-active', Boolean(activeBtn));
+        if (motionEnabled) {
+          lifecycleCaption.getAnimations().forEach((animation) => animation.cancel());
+          lifecycleCaption.animate([{ opacity: 0.5, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'ease-out' });
+        }
       }
 
       if (lifecycleStack) {
@@ -554,6 +649,7 @@
         });
         lifecycleTl = tl;
       }
+      if (lifecycleToggle) lifecycleToggle.hidden = !lifecycleTl;
       syncLifecycle();
       syncLifecyclePlayback();
     };
@@ -1118,6 +1214,11 @@
     input.addEventListener('input', () => filterPalette(input.value));
 
     palette.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !e.isComposing) {
+        e.preventDefault();
+        closePalette();
+        return;
+      }
       if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Enter') return;
       const vis = visibleLinks();
       if (!vis.length) return;
@@ -1193,7 +1294,7 @@
           <button type="button" class="btn kbd-btn" data-lightbox-close aria-label="Close image inspection">Close (Esc)</button>
         </div>
         <div class="lightbox-stage">
-          <img id="lightbox-img" src="" alt="">
+          <img id="lightbox-img" alt="">
         </div>
         <p id="lightbox-caption" class="lightbox-caption"></p>
       </div>`;
@@ -1217,6 +1318,8 @@
       const src = trigger.dataset.fullSrc || img?.getAttribute('src') || '';
       if (!src) return;
       lbOpener = trigger;
+      lbImg.width = img.naturalWidth || img.width;
+      lbImg.height = img.naturalHeight || img.height;
       lbImg.src = src;
       lbImg.alt = img?.getAttribute('alt') || 'Evidence image';
       lbCap.textContent = trigger.dataset.caption || trigger.closest('figure')?.querySelector('figcaption')?.textContent || '';
@@ -1686,12 +1789,12 @@
       if (heroEls.length) {
         gsap.fromTo(
           heroEls,
-          { opacity: 0, y: isDesktop ? 14 : 10 },
+          { opacity: 1, y: isDesktop ? 10 : 6 },
           {
             opacity: 1,
             y: 0,
-            duration: isDesktop ? 0.42 : 0.32,
-            stagger: isDesktop ? 0.05 : 0.035,
+            duration: isDesktop ? 0.34 : 0.26,
+            stagger: isDesktop ? 0.035 : 0.025,
             ease: 'power3.out',
             overwrite: 'auto',
             clearProps: 'opacity,transform',
@@ -2186,6 +2289,8 @@
       }
     };
 
+    const rail = document.querySelector('.slide-rail');
+    if (rail) rail.hidden = false;
     const railCleanup = railBtns.map((btn, fallbackIdx) => {
       const onClick = () => {
         const matchedIdx = slides.findIndex((s) => s.dataset.slide === btn.dataset.slideJump);
@@ -2208,6 +2313,7 @@
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('scroll', onScroll);
       railCleanup.forEach((off) => off());
+      if (rail) rail.hidden = true;
       clearDeckLock();
       cancelStepLock = resetHashJumpLock;
       syncRailExternal = () => {};
@@ -2525,9 +2631,9 @@
           c.el.classList.toggle('is-lit', shouldLit);
         }
 
-        const settled = !ptrActive && Math.abs(c.y) < 0.02 && Math.abs(c.vy) < 0.02 && Math.abs(c.s - 1) < 0.002 && Math.abs(c.vs) < 0.002;
+        const settled = Math.abs(c.y - targetY) < 0.02 && Math.abs(c.vy) < 0.02 && Math.abs(c.s - targetS) < 0.002 && Math.abs(c.vs) < 0.002;
         if (settled) {
-          if (c.y !== 0 || c.s !== 1) {
+          if (targetY === 0 && (c.y !== 0 || c.s !== 1)) {
             c.y = 0;
             c.vy = 0;
             c.s = 1;
@@ -2540,7 +2646,7 @@
         }
       }
 
-      if (moving || ptrActive) {
+      if (moving) {
         rafId = requestAnimationFrame(tick);
       } else {
         rafId = null;
@@ -2624,18 +2730,17 @@
         st.ry += st.vry;
 
         const done =
-          !st.hovering &&
-          Math.abs(st.rx) < 0.015 &&
-          Math.abs(st.ry) < 0.015 &&
+          Math.abs(st.rx - st.targetRx) < 0.015 &&
+          Math.abs(st.ry - st.targetRy) < 0.015 &&
           Math.abs(st.vrx) < 0.015 &&
           Math.abs(st.vry) < 0.015;
 
         if (done) {
-          st.rx = 0;
-          st.ry = 0;
+          st.rx = st.targetRx;
+          st.ry = st.targetRy;
           st.vrx = 0;
           st.vry = 0;
-          st.el.style.transform = '';
+          if (!st.hovering) st.el.style.transform = '';
           st.el.style.willChange = '';
           activeSet.delete(st);
         } else if (st.maxDeg > 0) {
@@ -2932,6 +3037,12 @@
   }
 
   // Lightweight runtime self-check: catches invalid CLO tags, chapter tokens, or rubric regressions silently unless violated.
+  if (deck) {
+    console.assert(deck.querySelectorAll('.deck-card:not([inert])').length === 1, 'Expected one active portfolio card');
+    deck.querySelectorAll('a[href^="#"]').forEach((link) => {
+      console.assert(document.getElementById(link.hash.slice(1)), 'Missing deck destination', link.hash);
+    });
+  }
   artifactItems.forEach((el) => {
     const tags = (el.dataset.clo || '').toLowerCase().split(/\s+/).filter(Boolean);
     if (!tags.length || tags.some((t) => !VALID_FILTERS.includes(t))) {
