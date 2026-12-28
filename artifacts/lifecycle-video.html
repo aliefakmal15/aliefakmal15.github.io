@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.8/dist/lenis.css">
   <link rel="stylesheet" href="../css/style.css?v=20261224-1">
+  <link rel="stylesheet" href="../css/traffic-report.css">
 </head>
 <body id="top" data-page="artifact" data-root="../">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -62,11 +63,36 @@
     </dl>
 
     <nav class="quick-jump" aria-label="Jump to artifact section">
+      <a href="#traffic-report">Traffic report</a>
       <a href="#making">Evidence</a>
       <a href="#thinking">Reflection</a>
       <a href="#credits">Credits</a>
     </nav>
 
+    <section id="traffic-report" class="traffic-report breakout" aria-labelledby="traffic-title">
+      <div class="traffic-panel">
+        <div class="traffic-copy">
+          <p class="traffic-credit">Waze case study · S04-G5</p>
+          <h2 id="traffic-title">Follow a traffic report.</h2>
+          <div class="traffic-stages" aria-live="polite" aria-atomic="true">
+            <article><h3>A hazard on the road</h3><p>A driver marks a blocked lane. The report joins an event queue that handles bursts of incoming traffic.</p></article>
+            <article><h3>Two kinds of memory</h3><p>Redis keeps the driver’s live session. Cloud Storage and BigQuery hold alert records for later analysis.</p></article>
+            <article><h3>One incident, several reports</h3><p>Nearby drivers report the same obstruction. Cleaning and grouping those signals gives the map one consistent incident.</p></article>
+            <article><h3>Back on the map</h3><p>The next driver sees a hazard ahead. City partners can use traffic data through Waze for Cities.</p></article>
+          </div>
+          <a class="text-link" href="#making">View project evidence <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="traffic-view" hidden>
+          <canvas aria-hidden="true"></canvas>
+          <nav class="traffic-controls" aria-label="Traffic report stages">
+            <button type="button" aria-pressed="true"><small>01</small>Ingest</button>
+            <button type="button" aria-pressed="false"><small>02</small>Store</button>
+            <button type="button" aria-pressed="false"><small>03</small>Transform</button>
+            <button type="button" aria-pressed="false"><small>04</small>Serve</button>
+          </nav>
+        </div>
+      </div>
+    </section>
     <section id="making" class="part" aria-labelledby="making-title">
       <div class="part-head">
         <h2 id="making-title">The Making: Video &amp; Lifecycle Decisions</h2>
@@ -155,6 +181,7 @@
     </div>
   </footer>
 
+  <script defer src="../js/traffic-report.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.8/dist/lenis.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
