@@ -251,6 +251,25 @@
   section.classList.add('is-ready');
   syncStage();
   if (location.hash === '#traffic-report') draw();
+  window.addEventListener('pageshow', (event) => {
+    let card;
+    try {
+      card = JSON.parse(sessionStorage.getItem('traffic-card-entry'));
+      sessionStorage.removeItem('traffic-card-entry');
+    } catch { return; }
+    if (!card || event.persisted || !motion.matches || location.hash !== '#traffic-report' || Date.now() - card.time > 8000) return;
+    requestAnimationFrame(() => {
+      const rect = view.getBoundingClientRect();
+      if (rect.bottom <= 0 || rect.top >= innerHeight || !rect.width || !rect.height) return;
+      const x = card.left + card.width / 2 - rect.left - rect.width / 2;
+      const y = card.top + card.height / 2 - rect.top - rect.height / 2;
+      const scale = Math.min(card.width / rect.width, card.height / rect.height);
+      view.animate([
+        { transform: `translate(${x}px, ${y}px) scale(${scale})`, opacity: .55 },
+        { transform: 'none', opacity: 1 },
+      ], { duration: 360, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    });
+  }, { once: true });
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (visible) syncScroll();

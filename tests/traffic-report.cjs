@@ -18,6 +18,9 @@ async function run() {
       page.on('pageerror', error => errors.push(error.message));
       await page.route('**/*', route => {
         const url = new URL(route.request().url());
+        if (process.argv[2] && ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'].includes(url.hostname)) {
+          return route.continue();
+        }
         if (url.origin !== origin) return route.abort();
         if (process.argv[2]) return route.continue();
         return route.fulfill({ path: path.join(__dirname, '..', url.pathname) });

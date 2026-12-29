@@ -377,6 +377,15 @@
     let current = 0;
     let startX = null;
 
+    const wazeCard = deck.querySelector('[data-title="Waze"]');
+    wazeCard?.querySelector('a')?.addEventListener('click', (event) => {
+      if (reducedQuery.matches || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const { left, top, width, height } = wazeCard.getBoundingClientRect();
+      try {
+        sessionStorage.setItem('traffic-card-entry', JSON.stringify({ left, top, width, height, time: Date.now() }));
+      } catch {}
+    });
+
     const turn = (step) => {
       const outgoing = cards[current];
       const from = outgoing.style.transform || 'none';
