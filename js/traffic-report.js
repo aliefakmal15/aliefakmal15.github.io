@@ -11,13 +11,17 @@
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const scrollMode = matchMedia('(min-width: 52rem) and (min-height: 40rem) and (hover: hover) and (prefers-reduced-motion: no-preference)');
   const cameras = [
-    { x: -35, z: 0, yaw: .53, pitch: .48, span: 112 },
-    { x: 26, z: -23, yaw: .83, pitch: .59, span: 126 },
-    { x: 30, z: 25, yaw: 1.09, pitch: .72, span: 122 },
-    { x: 0, z: 0, yaw: .76, pitch: .88, span: 235 },
+    { x: -29, z: 3, yaw: .49, pitch: .38, span: 99 },
+    { x: 26, z: -25, yaw: .83, pitch: .61, span: 108 },
+    { x: 27, z: 25, yaw: 1.09, pitch: .67, span: 105 },
+    { x: 0, z: 0, yaw: .74, pitch: .90, span: 390 },
   ];
-  const route = [[-40, 4], [4, 4], [4, -21], [30, -21], [4, -21], [4, 25], [32, 25], [4, 25], [4, 4], [-40, 4]];
-  const stops = [1, 3, 6, 9];
+  const hazard = [-40, 4];
+  const queue = [4, 4];
+  const incident = [30, 25];
+  const route = [hazard, queue, [4, -29], [36, -29], [4, -29], [4, 25], incident, [4, 25], queue, hazard];
+  const liveSession = [[4, -29], [4, -20], [23, -20]];
+  const nearbyReports = [[11, 13], [40, 13], [43, 37]];
   const objects = [];
   const stone = ['#a7c9bb', '#597f73', '#789c8f'];
   const ceramic = ['#e4e8d3', '#929f8e', '#acbba7'];
@@ -60,6 +64,16 @@
   let previousTime = 0;
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const mix = (a, b, t) => a + (b - a) * t;
+  const between = (value, start, end) => clamp((value - start) / (end - start), 0, 1);
+  const smooth = t => t * t * (3 - 2 * t);
+  const pointBetween = ([x, z], [nextX, nextZ], progress) => [mix(x, nextX, progress), mix(z, nextZ, progress)];
+
+  function traceTo(points, progress) {
+    const index = Math.floor(progress);
+    const trace = points.slice(0, index + 1);
+    if (progress > index) trace.push(pointBetween(points[index], points[index + 1], progress - index));
+    return trace;
+  }
 
   function draw() {
     const width = canvas.clientWidth;
@@ -72,9 +86,10 @@
     }
     ctx.setTransform(density, 0, 0, density, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    const a = cameras[Math.floor(position)];
-    const b = cameras[Math.min(3, Math.floor(position) + 1)];
-    const t = position % 1;
+    const current = Math.floor(position);
+    const a = cameras[current];
+    const b = cameras[Math.min(3, current + 1)];
+    const t = smooth(position % 1);
     const yaw = mix(a.yaw, b.yaw, t);
     const pitch = mix(a.pitch, b.pitch, t);
     const centerX = mix(a.x, b.x, t);
@@ -137,20 +152,19 @@
         ground(9, road + stripe, 3, 1, '#cfdbc4');
       }
     }
-    const whole = Math.floor(position);
-    const end = mix(stops[whole], stops[Math.min(3, whole + 1)], t);
-    const line = route.slice(0, Math.floor(end) + 1);
-    if (end % 1) {
-      const p = line[line.length - 1], q = route[line.length];
-      line.push([mix(p[0], q[0], end % 1), mix(p[1], q[1], end % 1)]);
-    }
+    const end = between(position, 0, .40) + 2 * between(position, .40, 1)
+      + 3 * between(position, 1.08, 1.88) + 3 * between(position, 2.10, 2.85);
+    const line = traceTo(route, end);
+    const packet = line[line.length - 1];
     const trace = line.map(([x, z]) => project(x, z, .15));
     ctx.lineJoin = 'round';
     path(trace, '#203e39', Math.max(4, scale * 1.9));
     path(trace, '#ffd28a', Math.max(2, scale));
-    if (stage === 1) {
-      path([[23,-20],[23,-36],[36,-36]].map(([x,z]) => project(x,z,.2)), '#c6f8de', Math.max(2, scale));
-    }
+    const branchProgress = 2 * between(position, .67, .96);
+    const branch = traceTo(liveSession, branchProgress);
+    ctx.setLineDash([5, 4]);
+    path(branch.map(([x, z]) => project(x, z, .2)), '#c6f8de', Math.max(2, scale));
+    ctx.setLineDash([]);
     for (const o of objects) {
       if (o.base || o.tree) continue;
       const x = o.x - o.w / 2, z = o.z - o.d / 2;
@@ -185,21 +199,51 @@
         solid(x - rw, x + rw, z - rd, z + rd, top, cap, o.car ? glass : stone);
       }
     }
+    function dot([x, z], elevation, radius, color) {
+      const [px, py] = project(x, z, elevation);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(px, py, radius, 0, Math.PI * 2);
+      ctx.fill();
+      return [px, py];
+    }
+    if (branchProgress > 0 && position < 1.45) {
+      dot(branch[branch.length - 1], 7, 4, '#c6f8de');
+    }
+    const merge = smooth(between(position, 1.55, 2));
+    const reportsVisible = between(position, 1.36, 1.60) * (1 - merge);
+    if (reportsVisible > 0) {
+      ctx.globalAlpha = reportsVisible;
+      for (const report of nearbyReports) {
+        dot(pointBetween(report, incident, merge), 7, 4, '#ffd28a');
+      }
+      ctx.globalAlpha = 1;
+    }
+    const [packetX, packetY] = dot(packet, 8, 8, '#163b32');
+    const [roadX, roadY] = project(...packet);
+    path([[roadX, roadY], [packetX, packetY]], '#ffd28a', 1.5);
+    dot(packet, 8, 5, '#ffd28a');
+    if (position >= 2) {
+      const pinSize = 1 + 4 * between(position, 2.85, 3);
+      path([[packetX - 5, packetY + 3], [packetX + 5, packetY + 3],
+        [packetX, packetY + 7 + pinSize]], '#ffd28a');
+      dot(packet, 8, 2, '#163b32');
+    }
     const labels = [
       [[-42, 4, 3, 'Blocked lane'], [4, 4, 0, 'Event queue']],
       [[23, -20, 8, 'Live session'], [36, -36, 5, 'Alert archive']],
-      [[30, 25, 4, 'Grouped incident']],
-      [[-40, 4, 2, 'Live map alert']],
+      [[30, 25, 8, 'Grouped incident']],
+      [[-40, 4, 8, 'Live map alert']],
     ];
     ctx.font = '600 12px system-ui, sans-serif';
     labels[stage].forEach(([x, z, y, label], i) => {
       const [px, py] = project(x, z, y);
       const boxWidth = Math.ceil(ctx.measureText(label).width) + 18;
-      const bx = clamp(px - boxWidth / 2, 5, width - boxWidth - 5);
+      const labelOffset = stage === 2 ? 58 : 0;
+      const bx = clamp(px + labelOffset - boxWidth / 2, 5, width - boxWidth - 5);
       const by = clamp(i ? py + 28 : py - 58, 5, height - 29);
       path([[px, py], [bx + boxWidth / 2, by + 12]], '#ffdc9b', 1.5);
-      ctx.fillStyle = '#ffc773';
-      ctx.beginPath(); ctx.arc(px, py, 3.5, 0, 2 * Math.PI); ctx.fill();
+      if (stage < 2) dot([x, z], y, 3.5, '#ffc773');
       ctx.fillStyle = '#102e2b';
       ctx.fillRect(bx, by, boxWidth, 24);
       ctx.fillStyle = '#fff2ce';
@@ -235,7 +279,9 @@
   function syncScroll() {
     if (scrollMode.matches && visible) {
       const { start, travel } = scrollRange();
-      target = 3 * clamp((window.scrollY - start) / travel, 0, 1);
+      const progress = 3 * between(window.scrollY, start, start + travel);
+      const nearestStage = Math.round(progress);
+      target = Math.abs(progress - nearestStage) * travel / 3 <= 1 ? nearestStage : progress;
     }
     schedule();
   }
