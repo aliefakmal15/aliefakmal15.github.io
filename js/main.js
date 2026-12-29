@@ -1323,7 +1323,7 @@
     closeLightboxExternal = () => closeLightbox({ restoreFocus: false });
 
     const openLightbox = (trigger) => {
-      const img = trigger.querySelector('img');
+      const img = trigger.querySelector('img') || trigger.closest('details')?.querySelector('summary img');
       const src = trigger.dataset.fullSrc || img?.getAttribute('src') || '';
       if (!src) return;
       lbOpener = trigger;
@@ -1337,7 +1337,11 @@
       lbClose.focus();
     };
 
-    lightboxTriggers.forEach((btn) => btn.addEventListener('click', () => openLightbox(btn)));
+    lightboxTriggers.forEach((trigger) => trigger.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      openLightbox(trigger);
+    }));
     lbClose.addEventListener('click', () => closeLightbox());
     lb.addEventListener('click', (e) => { if (e.target === lb) closeLightbox(); });
     lb.addEventListener('cancel', (e) => { e.preventDefault(); closeLightbox(); });

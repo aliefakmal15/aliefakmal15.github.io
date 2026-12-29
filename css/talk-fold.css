@@ -1,0 +1,58 @@
+.poster-fold summary {
+  display: block;
+  cursor: pointer;
+  list-style: none;
+}
+.poster-fold summary::-webkit-details-marker { display: none; }
+.poster-fold summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.fold-action, .note-sources {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.fold-action {
+  min-height: 48px;
+  justify-content: space-between;
+  padding: .75rem 1rem;
+  font-weight: 600;
+  color: var(--accent);
+  border-top: 1px solid var(--border);
+}
+.fold-mark::before { content: '+'; }
+.fold-open, .poster-fold[open] .fold-closed { display: none; }
+.poster-fold[open] .fold-open { display: inline; }
+.poster-fold[open] .fold-mark::before { content: '−'; }
+.poster-fold[open] .fold-action { background: var(--surface-2); }
+.poster-note {
+  margin-block-start: .75rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  transform-origin: top center;
+}
+.poster-note h3 { margin: 0; text-wrap: balance; }
+.poster-note p { margin: .6rem 0; max-width: 55ch; }
+.note-sources { flex-wrap: wrap; gap: 0 1.25rem; }
+.note-sources a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); text-decoration: underline; }
+@media (min-width: 48rem) {
+  @supports selector(details::details-content) {
+    .poster-fold { display: contents; }
+    .poster-fold summary { grid-column: 1; grid-row: 1 / span 2; }
+    .poster-fold::details-content { display: none; }
+    .poster-fold[open]::details-content { display: block; grid-column: 2; grid-row: 1; }
+    .poster-note { margin: 0; transform-origin: left center; }
+    .talk-dossier > .talk-content { grid-column: 2; }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .poster-fold[open] .poster-note { animation: unfold-note 240ms var(--ease-out); }
+  @keyframes unfold-note {
+    from { opacity: .35; transform: perspective(650px) rotateX(-10deg) translateY(-4px); }
+  }
+  @media (min-width: 48rem) {
+    @keyframes unfold-note {
+      from { opacity: .35; transform: perspective(650px) rotateY(-17deg) translateX(-4px); }
+    }
+  }
+}
