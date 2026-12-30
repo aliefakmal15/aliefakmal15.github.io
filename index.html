@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.8/dist/lenis.css">
-  <link rel="stylesheet" href="css/style.css?v=20261224-1">
+  <link rel="stylesheet" href="css/style.css?v=project-preview-1">
 </head>
 <body id="top" data-page="home" data-root="">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -105,7 +105,7 @@
                 <img class="hero-photo" src="assets/profile.webp" width="853" height="1280" alt="Portrait of Muhammad Alief Akmal Shah bin Mahzan" fetchpriority="high" data-fallback>
               </div>
               <div class="deck-card" data-title="Waze" inert>
-                <img src="assets/evidence/data-lifecycle.webp" width="1920" height="1080" alt="Waze case study by Group S04-G5" fetchpriority="low" data-fallback>
+                <img src="assets/evidence/waze-junction.webp" width="800" height="480" alt="A blocked lane and the event queue in the interactive city" fetchpriority="low" data-fallback>
                 <div class="deck-copy">
                   <h2>Waze</h2>
                   <p>How does a traffic report get from a driver’s phone to a live map? I covered ingestion and storage.</p>
@@ -113,11 +113,11 @@
                 </div>
               </div>
               <div class="deck-card" data-title="Skilytics" inert>
-                <img src="assets/evidence/sdc-hackathon-2026.png" width="1200" height="630" alt="SDC Hackathon 2026" fetchpriority="low" data-fallback>
+                <img src="assets/evidence/skilytics-preview.png" width="540" height="302" alt="A sample skill match for a business intelligence analyst" fetchpriority="low" data-fallback>
                 <div class="deck-copy">
                   <h2>Skilytics</h2>
                   <p>Our hackathon app compares your skills with job requirements and suggests courses to fill the gaps.</p>
-                  <a class="text-link" href="#skilytics">See the project</a>
+                  <a class="text-link" href="#skilytics">Try a skill match</a>
                 </div>
               </div>
               <div class="deck-card" data-title="Industry talks" inert>
@@ -139,7 +139,7 @@
             </div>
           </aside>
           <div class="hero-intro">
-            <p class="hero-summary">In my first year at UTM, I studied how Waze handles live traffic reports and worked on Skilytics, a tool that matches skills to jobs in Malaysia.</p>
+            <p class="hero-summary">In my first year at UTM, I studied how <a href="artifacts/lifecycle-video.html#traffic-report">Waze handles a traffic report</a> and helped build <a href="#skilytics">Skilytics</a> to match skills with jobs in Malaysia.</p>
             <div class="hero-actions">
               <a class="btn btn--primary" href="#artifacts" data-outcome="all">View my work</a>
               <a class="text-link" href="#journey">My learning journey</a>
@@ -257,16 +257,25 @@
         </div>
 
         <div class="showcase-strip" aria-label="Featured hackathon project and milestones">
-          <article id="skilytics" class="showcase-card showcase-card--project" data-spotlight data-tilt="4" data-card-accent="cyan">
-            <div class="showcase-media">
-              <img class="showcase-cover" src="assets/evidence/sdc-hackathon-2026.png" width="1200" height="630" alt="SDC Hackathon 2026 cover: Build AI That Matters, 19 October to 1 November 2026" loading="lazy">
-            </div>
+          <article id="skilytics" class="showcase-card showcase-card--project" data-card-accent="cyan">
             <div class="showcase-body">
               <div class="showcase-head">
                 <h3>Skilytics</h3>
                 <span class="mono showcase-meta">SDC Hackathon 2026</span>
               </div>
               <p class="showcase-desc">An AI reskilling tool for Malaysia that matches a user's skills and interests to job roles and identifies skill gaps. Recommends free, low-cost, and HRD Corp learning pathways using DOSM and Anthropic Economic Index labour data.</p>
+              <section class="skill-sample" aria-labelledby="sample-role" hidden>
+                <a class="sample-source" href="https://www.onetonline.org/link/hot_tech/15-2051.01">Example role · O*NET (US)</a>
+                <h4 id="sample-role">Business intelligence analyst</h4>
+                <fieldset>
+                  <legend>Select the tools you know</legend>
+                  <label><input type="checkbox" value="SQL"> SQL</label>
+                  <label><input type="checkbox" value="Power BI"> Power BI</label>
+                  <label><input type="checkbox" value="Python"> Python</label>
+                </fieldset>
+                <div class="sample-meter" aria-hidden="true"><i></i><i></i><i></i></div>
+                <output aria-live="polite"></output>
+              </section>
               <div class="showcase-links">
                 <a class="text-link" href="https://skilytics.vercel.app/" rel="noopener" target="_blank"><span>Open Skilytics App</span><i data-lucide="external-link" aria-hidden="true"></i></a>
                 <a class="text-link" href="https://sdchack.my/" rel="noopener" target="_blank"><span>SDC Hackathon 2026</span><i data-lucide="external-link" aria-hidden="true"></i></a>
@@ -741,6 +750,6 @@
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/Flip.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/lucide@1.89.0/dist/umd/lucide.min.js"></script>
-  <script defer src="js/main.js?v=20261224-2"></script>
+  <script defer src="js/main.js?v=project-preview-1"></script>
 </body>
 </html>

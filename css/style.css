@@ -1399,6 +1399,26 @@ button:disabled, [aria-disabled="true"] {
   font-size: clamp(1.375rem, 7cqi, 1.875rem);
 }
 
+.skill-sample {
+  margin-block: 1rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  color: #ecf7ee;
+  background: #123831;
+  border-radius: var(--r-card);
+}
+.hero-summary a { color: var(--accent); text-decoration: underline; text-underline-offset: .16em; }
+.skill-sample .sample-source { color: #bee2cf; font-size: .875rem; text-decoration: underline; }
+.skill-sample h4 { margin: .5rem 0 1.25rem; color: inherit; font: 700 clamp(1.25rem, 3vw, 1.75rem)/1.15 var(--font-display); }
+.skill-sample fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.skill-sample legend { padding: 0; margin-bottom: .4rem; }
+.skill-sample label { display: inline-flex; align-items: center; min-height: 44px; padding: .4rem .7rem; margin: .15rem .15rem .15rem 0; gap: .4rem; border: 1px solid #88ac9c; cursor: pointer; }
+.skill-sample label:has(:checked) { color: #123831; background: #c1f3d5; }
+.skill-sample input { accent-color: #155444; }
+.sample-meter { display: flex; gap: .35rem; margin: 1rem 0 .65rem; }
+.sample-meter i { flex: 1; height: 5px; background: #547569; }
+.sample-meter i.matched { background: #baf2cd; }
+.skill-sample output { display: block; min-height: 3em; line-height: 1.5; }
+
 .deck-copy p {
   margin: 0.5rem 0 0;
   line-height: 1.45;

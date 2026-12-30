@@ -367,6 +367,23 @@
   }
 
   const deck = document.querySelector('.portrait-plate');
+  const sample = document.querySelector('.skill-sample');
+  if (sample) {
+    const inputs = [...sample.querySelectorAll('input')];
+    const meter = [...sample.querySelectorAll('.sample-meter i')];
+    const practice = ['Try writing a SQL query to group sales by month.', 'Try building a Power BI report from the results.', 'Try cleaning a small dataset with Python.'];
+    const updateMatch = () => {
+      inputs.forEach((input, i) => meter[i].classList.toggle('matched', input.checked));
+      const count = inputs.filter(input => input.checked).length;
+      const next = inputs.findIndex(input => !input.checked);
+      sample.querySelector('output').textContent = count + ' of 3 example skills matched. ' +
+        (next === -1 ? 'Combine all three in a sales dashboard.' : practice[next]);
+    };
+    sample.addEventListener('change', updateMatch);
+    window.addEventListener('pageshow', updateMatch);
+    updateMatch();
+    sample.hidden = false;
+  }
   if (deck) {
     const stack = deck.querySelector('.deck-stack');
     const cards = [...stack.querySelectorAll('.deck-card')];
@@ -376,6 +393,8 @@
     const prev = controls.querySelector('[data-prev]');
     let current = 0;
     let startX = null;
+    let startY = 0;
+    let startedAt = 0;
 
     const wazeCard = deck.querySelector('[data-title="Waze"]');
     wazeCard?.querySelector('a')?.addEventListener('click', (event) => {
@@ -388,12 +407,13 @@
 
     const turn = (step) => {
       const outgoing = cards[current];
-      const from = outgoing.style.transform || 'none';
+      const from = getComputedStyle(outgoing).transform;
       outgoing.style.transform = '';
       startX = null;
       if (outgoing.contains(document.activeElement)) (step > 0 ? next : prev).focus({ preventScroll: true });
       current = (current + step + cards.length) % cards.length;
       const active = cards[current];
+      const incomingPose = active.getAnimations().length ? getComputedStyle(active).transform : null;
       cards.forEach((card, index) => {
         card.getAnimations().forEach((animation) => animation.cancel());
         card.inert = card !== active;
@@ -416,7 +436,7 @@
           opacity: 0, visibility: 'visible', zIndex: 1 }
       ], { ...timing, duration: 310 });
       active.animate([
-        { transform: `perspective(850px) translateX(${step * 7}%) rotateY(${-step * 14}deg) rotateZ(${step * 5}deg) scale(.94)` },
+        { transform: incomingPose || `perspective(850px) translateX(${step * 7}%) rotateY(${-step * 14}deg) rotateZ(${step * 5}deg) scale(.94)` },
         { transform: 'none' }
       ], timing);
     };
@@ -434,11 +454,15 @@
       if (!event.isPrimary || event.button !== 0 || event.target.closest('a')) return;
       stack.setPointerCapture(event.pointerId);
       startX = event.clientX;
+      startY = event.clientY;
+      startedAt = event.timeStamp;
     });
     stack.addEventListener('pointermove', (event) => {
       if (startX === null || !event.isPrimary || reducedQuery.matches) return;
-      const delta = Math.max(-80, Math.min(80, event.clientX - startX));
-      cards[current].style.transform = `perspective(850px) translateX(${delta / 2}px) rotateY(${-delta / 4}deg)`;
+      const delta = event.clientX - startX;
+      if (Math.abs(delta) < Math.abs(event.clientY - startY)) return;
+      const tilt = Math.max(-24, Math.min(24, -delta / 6));
+      cards[current].style.transform = `perspective(850px) translateX(${delta}px) rotateY(${tilt}deg)`;
     });
     stack.addEventListener('lostpointercapture', (event) => {
       if (startX === null || !event.isPrimary) return;
@@ -451,7 +475,9 @@
     stack.addEventListener('pointerup', (event) => {
       if (startX === null || !event.isPrimary) return;
       const delta = event.clientX - startX;
-      if (Math.abs(delta) > 40) turn(delta < 0 ? 1 : -1);
+      const distance = Math.abs(delta);
+      const speed = distance / Math.max(1, event.timeStamp - startedAt);
+      if (distance > Math.abs(event.clientY - startY) && (distance > 40 || (distance > 14 && speed > .45))) turn(delta < 0 ? 1 : -1);
     });
     controls.hidden = false;
     turn(0);
