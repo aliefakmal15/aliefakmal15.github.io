@@ -78,7 +78,9 @@ async function run() {
         await page.mouse.move(x - 70, y);
         const held = await active.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m41);
         assert.ok(Math.abs(held - initial + 62) < 2, 'card follows second grab');
-        await page.mouse.move(x + 85, y);
+        await page.mouse.move(x + 220, y);
+        const depth = title => page.locator(`.deck-card[data-title="${title}"]`).evaluate(el => Number(getComputedStyle(el).zIndex));
+        assert.ok(await depth('Profile') > await depth('Skilytics'), 'reverse drag reveals Profile above Skilytics');
         await page.mouse.up();
         assert.equal(await active.getAttribute('data-title'), 'Profile');
         await page.locator('[data-next]').press('ArrowRight');

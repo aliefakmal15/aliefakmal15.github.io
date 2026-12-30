@@ -414,6 +414,7 @@
     const turn = (step, animate = true) => {
       const outgoing = cards[current];
       const from = getComputedStyle(outgoing).transform;
+      const leave = drag?.width ? Math.max(29, Math.abs(drag.delta) / drag.width * 100 + 12) : 29;
       drag = null;
       if (step && outgoing.contains(document.activeElement)) (step > 0 ? next : prev).focus({ preventScroll: true });
       current = (current + step + cards.length) % cards.length;
@@ -434,7 +435,7 @@
       if (!step || !animate || reducedQuery.matches) return;
       outgoing.animate([
         { transform: from, opacity: 1, visibility: 'visible', zIndex: 1 },
-        { transform: `perspective(850px) translateX(${-step * 29}%) rotateY(${step * 58}deg) rotateZ(${-step * 7}deg)`,
+        { transform: `perspective(850px) translateX(${-step * leave}%) rotateY(${step * 58}deg) rotateZ(${-step * 7}deg)`,
           opacity: 0, visibility: 'visible', zIndex: 1 }
       ], timing);
       active.animate([
@@ -477,6 +478,7 @@
         active.getAnimations().forEach(animation => animation.cancel());
       }
       const delta = Math.sign(dx) * Math.max(0, Math.abs(dx) - 8);
+      drag.delta = delta;
       const tilt = Math.max(-24, Math.min(24, -delta / 6));
       const base = drag.pose === 'none' ? '' : drag.pose;
       active.style.transform = `translateX(${delta}px) ${base} perspective(850px) rotateY(${tilt}deg)`;

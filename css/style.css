@@ -1359,13 +1359,13 @@ button:disabled, [aria-disabled="true"] {
 .deck-card[data-depth="1"] {
   visibility: visible;
   transform: translate(5%, -1%) rotate(5deg);
-  z-index: -1;
+  z-index: -2;
 }
 
 .deck-card[data-depth="2"] {
   visibility: visible;
   transform: translate(-4%, 0) rotate(-4deg);
-  z-index: -2;
+  z-index: -3;
 }
 
 .deck-card > img, .deck-card .thumb-frame--duo {
