@@ -39,6 +39,16 @@ async function run() {
         reducedMotion: layout === 'reduced' ? 'reduce' : 'no-preference',
       });
       const errors = [];
+      await page.addInitScript(() => {
+        const original = CanvasRenderingContext2D.prototype.fillText;
+        window.cityLabels = {};
+        CanvasRenderingContext2D.prototype.fillText = function (label, x, y, ...rest) {
+          if (this.canvas.closest('.traffic-view')) {
+            window.cityLabels[label] = { x: x + this.measureText(label).width / 2, y: y - 4 };
+          }
+          return original.call(this, label, x, y, ...rest);
+        };
+      });
       page.on('pageerror', error => errors.push(error.message));
       await page.route('**/*', route => {
         const url = new URL(route.request().url());
@@ -107,6 +117,23 @@ async function run() {
         }
       }
       const liftRoad = section.locator('[data-lift-road]');
+      const tapLabel = async name => {
+        await settledScene(canvas);
+        const position = await page.evaluate(key => window.cityLabels[key], name);
+        assert.ok(position, name + ' should appear in the city');
+        if (touch) await canvas.tap({ position });
+        else await canvas.click({ position });
+      };
+      await buttons.first().click();
+      await tapLabel('Event queue');
+      assert.equal(await buttons.nth(1).getAttribute('aria-pressed'), 'true');
+      await tapLabel('Redis · live session');
+      assert.equal(await liftRoad.getAttribute('aria-expanded'), 'true');
+      await liftRoad.click();
+      await tapLabel('Alert archive');
+      assert.equal(await buttons.nth(2).getAttribute('aria-pressed'), 'true');
+      await tapLabel('Grouped incident');
+      assert.equal(await buttons.nth(3).getAttribute('aria-pressed'), 'true');
       await buttons.nth(1).click();
       await settledScene(canvas);
       if (touch) await liftRoad.tap();

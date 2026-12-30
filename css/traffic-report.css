@@ -41,6 +41,7 @@
   width: 100%;
   height: clamp(13rem, 47vw, 28rem);
 }
+.traffic-view canvas.is-actionable { cursor: pointer; }
 .traffic-view canvas.is-turning { cursor: grabbing; }
 .map-tools, .map-progress {
   display: flex;

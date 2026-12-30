@@ -76,8 +76,7 @@
   const liftButton = view.querySelector('[data-lift-road]');
   let exploded = false;
   let lift = 0;
-  let hazardHit = null;
-  let hazardLabel = null;
+  const hotspots = [];
   let shownProgress = -1;
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const mix = (a, b, t) => a + (b - a) * t;
@@ -93,6 +92,7 @@
   }
 
   function draw() {
+    hotspots.length = 0;
     const stage = Math.round(position);
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
@@ -187,8 +187,6 @@
       ctx.restore();
     }
     if (lift === 1) { drawCutaway(); return; }
-    hazardHit = project(...hazard, 8);
-    hazardLabel = null;
     for (let i = -180; i <= 180; i += 12) {
       path([project(i, -180), project(i, 180)], '#22423d', .7);
       path([project(-180, i), project(180, i)], '#22423d', .7);
@@ -300,25 +298,36 @@
       dot(packet, 8, 2, '#163b32');
     }
     const labels = [
-      [[-42, 4, 3, 'Blocked lane'], [4, 4, 0, 'Event queue']],
-      [[23, -20, 8, 'Redis · live session'], [36, -36, 5, 'Alert archive']],
-      [[30, 25, 8, 'Grouped incident']],
-      [[-40, 4, 8, 'Blocked lane · map alert'], [-78, 4, 2, 'Next driver']],
+      [[-40, 4, 8, 'Blocked lane', toggleRoad], [4, 4, 0, 'Event queue', () => seek(1)]],
+      [[23, -20, 8, 'Redis · live session', toggleRoad], [36, -36, 5, 'Alert archive', () => seek(2)]],
+      [[30, 25, 8, 'Grouped incident', () => seek(3)]],
+      [[-40, 4, 8, 'Blocked lane · map alert', toggleRoad], [-78, 4, 2, 'Next driver']],
     ];
     ctx.font = '600 12px system-ui, sans-serif';
-    labels[stage].forEach(([x, z, y, label], i) => {
+    labels[stage].forEach(([x, z, y, label, action], i) => {
       const [px, py] = project(x, z, y);
-      const boxWidth = Math.ceil(ctx.measureText(label).width) + 18;
+      const boxWidth = Math.ceil(ctx.measureText(label).width) + (action ? 36 : 18);
       const labelOffset = stage === 2 ? 58 : 0;
       const bx = clamp(px + labelOffset - boxWidth / 2, 5, width - boxWidth - 5);
-      const by = clamp(i ? py + 28 : py - 58, 5, height - 29);
-      if (i === 0 && (stage === 0 || stage === 3)) hazardLabel = { bx, by, boxWidth };
-      path([[px, py], [bx + boxWidth / 2, by + 12]], '#ffdc9b', 1.5);
+      let by = clamp(i ? py + 28 : py - 62, 8, height - 40);
+      const first = hotspots[0];
+      if (first && bx < first.bx + first.boxWidth && bx + boxWidth > first.bx && Math.abs(first.by - by) < 48) {
+        by = first.by + 48 <= height - 40 ? first.by + 48 : first.by - 48;
+      }
+      if (action) hotspots.push({ bx, by, boxWidth, px, py, action });
+      path([[px, py], [bx + boxWidth / 2, by + 16]], '#ffdc9b', 1.5);
       if (stage < 2) dot([x, z], y, 3.5, '#ffc773');
       ctx.fillStyle = '#102e2b';
-      ctx.fillRect(bx, by, boxWidth, 24);
+      ctx.fillRect(bx, by, boxWidth, 32);
+      if (action) {
+        ctx.strokeStyle = '#ffdc9b';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(bx + .5, by + .5, boxWidth - 1, 31);
+        ctx.fillStyle = '#ffdc9b';
+        ctx.fillText(action === toggleRoad ? '+' : '→', bx + boxWidth - 21, by + 20);
+      }
       ctx.fillStyle = '#fff2ce';
-      ctx.fillText(label, bx + 9, by + 16);
+      ctx.fillText(label, bx + 9, by + 20);
     });
     if (lift > 0) drawCutaway();
   }
@@ -404,15 +413,35 @@
     turnTarget = 0;
     schedule();
   });
+  function hotspotAt(x, y) {
+    if (exploded || lift > 0 || Math.abs(position - target) > .015) return;
+    let nearest;
+    let distance = 24;
+    for (const spot of hotspots) {
+      if (x >= spot.bx && x <= spot.bx + spot.boxWidth && y >= spot.by - 6 && y <= spot.by + 38) return spot;
+      const d = Math.hypot(x - spot.px, y - spot.py);
+      if (d < distance) {
+        nearest = spot;
+        distance = d;
+      }
+    }
+    return nearest;
+  }
   canvas.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return;
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY, angle: turn };
     turnTarget = turn;
+    canvas.classList.remove('is-actionable');
     canvas.setPointerCapture(event.pointerId);
   });
   canvas.addEventListener('pointermove', event => {
-    if (!drag || drag.id !== event.pointerId) return;
+    if (!drag) {
+      canvas.classList.toggle('is-actionable', !!hotspotAt(event.offsetX, event.offsetY));
+      return;
+    }
+    if (drag.id !== event.pointerId) return;
     const dx = event.clientX - drag.x;
+    if (Math.hypot(dx, event.clientY - drag.y) >= 6) drag.moved = true;
     if (!canvas.classList.contains('is-turning')) {
       if (Math.abs(dx) < 5 || Math.abs(dx) < Math.abs(event.clientY - drag.y)) return;
       canvas.classList.add('is-turning');
@@ -421,13 +450,10 @@
     schedule();
   });
   canvas.addEventListener('pointerup', event => {
-    if (!drag || drag.id !== event.pointerId || exploded || !hazardHit || canvas.classList.contains('is-turning')) return;
-    const bounds = canvas.getBoundingClientRect();
-    const x = event.clientX - bounds.left, y = event.clientY - bounds.top;
-    const onLabel = hazardLabel && x >= hazardLabel.bx && x <= hazardLabel.bx + hazardLabel.boxWidth &&
-      y >= hazardLabel.by && y <= hazardLabel.by + 24;
-    if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 6 &&
-        (onLabel || Math.hypot(x - hazardHit[0], y - hazardHit[1]) < 24)) toggleRoad();
+    if (!drag || drag.id !== event.pointerId || drag.moved || canvas.classList.contains('is-turning')) return;
+    if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 6) {
+      hotspotAt(event.offsetX, event.offsetY)?.action();
+    }
   });
   canvas.addEventListener('lostpointercapture', event => {
     if (!drag || drag.id !== event.pointerId) return;
