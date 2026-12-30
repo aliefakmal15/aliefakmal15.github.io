@@ -536,6 +536,9 @@
   let buildLifecycleConnectors = () => {};
 
   if (lifecycleEl && lifecycleNodes.length) {
+    const stageLink = lifecycleEl.querySelector('[data-stage-link]');
+    const stageUrl = stageLink?.getAttribute('href');
+    const stages = ['ingest', 'store', 'transform', 'serve'];
     const defaultCap = lifecycleCaption?.textContent || '';
     const STAGE_SEGS = { '1': ['1'], '2': ['1', '2'], '3': ['2', '3'], '4': ['3'] };
     let pinnedStage = null;
@@ -651,6 +654,11 @@
       btn.addEventListener('blur', () => { if (hoveredStage === stage) hoveredStage = null; syncLifecycle(); });
       btn.addEventListener('click', () => {
         pinnedStage = pinnedStage === stage ? null : stage;
+        if (stageLink) {
+          const url = new URL(stageUrl, document.baseURI);
+          if (pinnedStage) url.searchParams.set('stage', stages[Number(pinnedStage) - 1]);
+          stageLink.href = url.href;
+        }
         syncLifecycle();
       });
     });

@@ -49,7 +49,22 @@ async function run() {
         if (process.argv[2]) return route.continue();
         return route.fulfill({ path: path.join(__dirname, '..', url.pathname) });
       });
-      await page.goto(origin + '/index.html');
+      await page.goto(origin + '/index.html#lifecycle');
+      const launch = page.getByRole('link', { name: 'Explore the 3D traffic report' });
+      const slugs = ['ingest', 'store', 'transform', 'serve'];
+      for (const [i, slug] of slugs.entries()) {
+        const node = page.locator('.lifecycle-node').nth(i);
+        await node.click();
+        assert.equal(new URL(await launch.evaluate(el => el.href)).search, '?stage=' + slug);
+        await node.click();
+        assert.equal(new URL(await launch.evaluate(el => el.href)).search, '');
+      }
+      await page.locator('.lifecycle-node').nth(2).click();
+      await launch.click();
+      await page.waitForURL('**/lifecycle-video.html?stage=transform#traffic-report');
+      await settledScene(page.locator('#traffic-report canvas'));
+      assert.equal(await page.locator('.traffic-controls button').nth(2).getAttribute('aria-pressed'), 'true');
+      await page.goto(origin + '/index.html#profile');
       await page.locator('[data-next]').click();
       await page.getByRole('link', { name: 'Follow a traffic report' }).click();
       await page.waitForURL('**/lifecycle-video.html#traffic-report');
@@ -58,6 +73,16 @@ async function run() {
       const canvas = section.locator('canvas');
       await canvas.waitFor({ state: 'visible' });
       await settledScene(canvas);
+      const selected = await buttons.evaluateAll(async elements => {
+        const seen = [];
+        const observer = new MutationObserver(() => seen.push(elements.findIndex(el => el.getAttribute('aria-pressed') === 'true')));
+        for (const el of elements) observer.observe(el, { attributes: true, attributeFilter: ['aria-pressed'] });
+        elements[3].click();
+        await new Promise(resolve => setTimeout(resolve, 600));
+        observer.disconnect();
+        return seen;
+      });
+      assert.deepEqual(selected, [3], 'direct jumps select only their destination');
       const scenes = [];
       for (const i of [0, 1, 2, 3, 2, 1, 0, 3]) {
         if (touch) {

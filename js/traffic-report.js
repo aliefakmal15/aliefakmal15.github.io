@@ -60,8 +60,12 @@
   for (const z of [-33, -39]) block(36, z, 14, 4, 5, stone, { windows: true });
   for (const x of [23, 30, 37]) block(x, 25, 4, 9, 3, ceramic);
 
-  let position = 0;
-  let target = 0;
+  const slug = new URLSearchParams(location.search).get('stage');
+  const entry = location.hash === '#traffic-report' ? ['ingest', 'store', 'transform', 'serve'].indexOf(slug) : -1;
+  let alignEntry = entry >= 0 && scrollMode.matches && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward';
+  let position = Math.max(0, entry);
+  let target = position;
+  let jumping = false;
   let stage = -1;
   let frame = 0;
   let visible = false;
@@ -89,6 +93,7 @@
   }
 
   function draw() {
+    const stage = Math.round(position);
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!width || !height) return;
@@ -319,11 +324,12 @@
   }
 
   function syncStage() {
-    const next = Math.round(position);
-    const progress = Math.round(position * 100);
+    const value = jumping ? target : position;
+    const next = Math.round(value);
+    const progress = Math.round(value * 100);
     if (progress !== shownProgress || next !== stage) {
       progressInput.value = String(progress);
-      progressInput.setAttribute('aria-valuetext', Math.round(position / 3 * 100) + '%, ' + articles[next].querySelector('h3').textContent);
+      progressInput.setAttribute('aria-valuetext', Math.round(value / 3 * 100) + '%, ' + articles[next].querySelector('h3').textContent);
       shownProgress = progress;
     }
     if (stage === next) return;
@@ -337,6 +343,7 @@
     previousTime = time;
     position = motion.matches ? mix(position, target, 1 - Math.exp(-delta / 75)) : target;
     if (Math.abs(position - target) < .002) position = target;
+    if (position === target) jumping = false;
     turn = motion.matches ? mix(turn, turnTarget, 1 - Math.exp(-delta / 65)) : turnTarget;
     if (Math.abs(turn - turnTarget) < .001) turn = turnTarget;
     const requestedLift = Number(exploded);
@@ -355,20 +362,24 @@
       travel: Math.max(1, section.offsetHeight - panel.offsetHeight) };
   }
   function syncScroll() {
-    if (scrollMode.matches && visible) {
+    if (scrollMode.matches && visible && !alignEntry) {
       const { start, travel } = scrollRange();
       const progress = 3 * between(window.scrollY, start, start + travel);
       const nearestStage = Math.round(progress);
+      if (Math.abs(progress - target) * travel / 3 > 1) jumping = false;
       target = Math.abs(progress - nearestStage) * travel / 3 <= 1 ? nearestStage : progress;
     }
     schedule();
   }
   function seek(value) {
+    alignEntry = false;
+    jumping = position !== value;
+    target = value;
+    syncStage();
     if (scrollMode.matches) {
       const { start, travel } = scrollRange();
       window.scrollTo({ top: start + travel * value / 3, behavior: 'instant' });
     }
-    target = value;
     schedule();
   }
   buttons.forEach((button, i) => button.addEventListener('click', () => seek(i)));
@@ -428,6 +439,12 @@
   syncStage();
   if (location.hash === '#traffic-report') draw();
   window.addEventListener('pageshow', (event) => {
+    if (alignEntry && !event.persisted) {
+      requestAnimationFrame(() => {
+        if (alignEntry && location.hash === '#traffic-report') seek(entry);
+        alignEntry = false;
+      });
+    }
     let card;
     try {
       card = JSON.parse(sessionStorage.getItem('traffic-card-entry'));
@@ -446,6 +463,12 @@
       ], { duration: 360, easing: 'cubic-bezier(.2,.7,.2,1)' });
     });
   }, { once: true });
+  if (alignEntry) {
+    const cancelAlignment = () => { alignEntry = false; };
+    for (const type of ['wheel', 'pointerdown', 'keydown', 'touchstart']) {
+      window.addEventListener(type, cancelAlignment, { once: true, passive: true });
+    }
+  }
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (visible) syncScroll();
