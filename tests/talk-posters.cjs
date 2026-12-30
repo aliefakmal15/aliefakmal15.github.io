@@ -9,7 +9,7 @@ async function run() {
       const touch = width !== 1280;
       const page = await browser.newPage({
         viewport: { width, height }, hasTouch: touch,
-        reducedMotion: touch ? 'reduce' : 'no-preference',
+        reducedMotion: width === 812 ? 'reduce' : 'no-preference',
         colorScheme: touch ? 'dark' : 'light',
       });
       const errors = [];
@@ -32,7 +32,7 @@ async function run() {
         const sheet = await note.boundingBox();
         if (width < 768) assert.ok(sheet.y >= poster.y + poster.height - 1);
         else assert.ok(sheet.x >= poster.x + poster.width - 1);
-        if (touch) assert.equal(await note.evaluate(el => getComputedStyle(el).animationName), 'none');
+        if (width === 812) assert.equal(await note.evaluate(el => el.getAnimations().length), 0);
         const full = note.getByRole('link', { name: 'View full poster' });
         if (touch) await full.tap();
         else await full.press('Enter');
@@ -42,7 +42,14 @@ async function run() {
         await page.keyboard.press('Escape');
         assert.equal(await full.evaluate(el => el === document.activeElement), true);
         await cover.press('Space');
-        assert.equal(await note.isVisible(), false);
+        if (width !== 812) {
+          assert.ok(await note.evaluate(el => el.getAnimations().some(a => a.transitionProperty === 'transform')));
+          await cover.press('Enter');
+          await note.waitFor({ state: 'visible' });
+          await cover.press('Space');
+        }
+        await note.waitFor({ state: 'hidden', timeout: 1000 });
+        assert.equal(await fold.evaluate(el => el.open), false);
       }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       assert.deepEqual(errors, []);

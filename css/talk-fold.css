@@ -45,7 +45,7 @@
     .talk-dossier > .talk-content { grid-column: 2; }
   }
 }
-@media (prefers-reduced-motion: no-preference) {
+@media screen and (prefers-reduced-motion: no-preference) {
   .poster-fold[open] .poster-note { animation: unfold-note 240ms var(--ease-out); }
   @keyframes unfold-note {
     from { opacity: .35; transform: perspective(650px) rotateX(-10deg) translateY(-4px); }
@@ -53,6 +53,35 @@
   @media (min-width: 48rem) {
     @keyframes unfold-note {
       from { opacity: .35; transform: perspective(650px) rotateY(-17deg) translateX(-4px); }
+    }
+  }
+  @supports selector(details::details-content) and (transition-behavior: allow-discrete) {
+    .poster-fold { --fold-time: 150ms; }
+    .poster-fold[open] { --fold-time: 240ms; }
+    .poster-fold::details-content {
+      transition: content-visibility var(--fold-time) allow-discrete, display var(--fold-time) allow-discrete;
+    }
+    .poster-note {
+      opacity: 0;
+      transform: perspective(650px) rotateX(-10deg) translateY(-4px);
+      transition: transform var(--fold-time) var(--ease-out), opacity var(--fold-time) var(--ease-out);
+    }
+    .poster-fold[open] .poster-note {
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
+    @media (min-width: 48rem) {
+      .poster-note { transform: perspective(650px) rotateY(-17deg) translateX(-4px); }
+    }
+    @starting-style {
+      .poster-fold[open] .poster-note {
+        opacity: 0;
+        transform: perspective(650px) rotateX(-10deg) translateY(-4px);
+      }
+      @media (min-width: 48rem) {
+        .poster-fold[open] .poster-note { transform: perspective(650px) rotateY(-17deg) translateX(-4px); }
+      }
     }
   }
 }
