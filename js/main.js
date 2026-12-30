@@ -379,8 +379,14 @@
       sample.querySelector('output').textContent = count + ' of 3 example skills matched. ' +
         (next === -1 ? 'Combine all three in a sales dashboard.' : practice[next]);
     };
-    sample.addEventListener('change', updateMatch);
-    window.addEventListener('pageshow', updateMatch);
+    sample.addEventListener('change', () => {
+      sample.classList.add('is-editing');
+      updateMatch();
+    });
+    window.addEventListener('pageshow', () => {
+      sample.classList.remove('is-editing');
+      updateMatch();
+    });
     updateMatch();
     sample.hidden = false;
   }

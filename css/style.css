@@ -1417,6 +1417,20 @@ button:disabled, [aria-disabled="true"] {
 .sample-meter { display: flex; gap: .35rem; margin: 1rem 0 .65rem; }
 .sample-meter i { flex: 1; height: 5px; background: #547569; }
 .sample-meter i.matched { background: #baf2cd; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .sample-meter i.matched { background: #547569; }
+  .sample-meter i::after {
+    content: "";
+    display: block;
+    height: 100%;
+    background: #baf2cd;
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  .sample-meter i.matched::after { transform: scaleX(1); }
+  .is-editing .sample-meter i::after { transition: transform 120ms var(--ease-out); }
+  .is-editing .sample-meter i.matched::after { transition-duration: 160ms; }
+}
 .skill-sample output { display: block; min-height: 3em; line-height: 1.5; }
 
 .deck-copy p {
