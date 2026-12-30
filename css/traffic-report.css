@@ -36,9 +36,40 @@
 }
 .traffic-view canvas {
   display: block;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
   width: 100%;
   height: clamp(13rem, 47vw, 28rem);
 }
+.traffic-view canvas.is-turning { cursor: grabbing; }
+.map-tools, .map-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .625rem;
+  padding-inline: .75rem;
+  color: #e3f3ec;
+  font: 500 .875rem/1.3 var(--font-display);
+}
+.map-tools { border-top: 1px solid #44645c; flex-wrap: wrap; }
+.map-tools > div { display: flex; }
+.map-tools > div { flex-wrap: wrap; }
+.map-tools [data-lift-road] { padding-inline: .7rem; color: #ffda9a; }
+.cutaway-note { margin: 0; padding: .75rem; background: #163b32; color: #e3f3ec; font-size: .875rem; }
+.map-tools button {
+  color: inherit;
+  background: transparent;
+  border: 0;
+  min-width: 44px;
+  min-height: 44px;
+  font: inherit;
+  cursor: pointer;
+}
+.map-tools [data-turn] { font-size: 1.3rem; }
+.map-tools button:hover { background: #214940; }
+.map-progress { border-top: 1px solid #44645c; }
+.map-progress input { flex: 1; min-width: 0; height: 44px; accent-color: #ffd28a; cursor: pointer; }
+.map-tools button:focus-visible, .map-progress input:focus-visible { outline: 2px solid #ffce87; outline-offset: -3px; }
 .traffic-controls {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

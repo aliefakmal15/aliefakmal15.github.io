@@ -54,7 +54,7 @@ async function run() {
       await page.getByRole('link', { name: 'Follow a traffic report' }).click();
       await page.waitForURL('**/lifecycle-video.html#traffic-report');
       const section = page.locator('#traffic-report');
-      const buttons = section.getByRole('button');
+      const buttons = section.locator('.traffic-controls button');
       const canvas = section.locator('canvas');
       await canvas.waitFor({ state: 'visible' });
       await settledScene(canvas);
@@ -81,8 +81,66 @@ async function run() {
           assert.ok(imageDifference(image, previous) > 4, 'Stages should show distinct views');
         }
       }
+      const liftRoad = section.locator('[data-lift-road]');
+      await buttons.nth(1).click();
+      await settledScene(canvas);
+      if (touch) await liftRoad.tap();
+      else await liftRoad.press('Enter');
+      assert.equal(await liftRoad.getAttribute('aria-expanded'), 'true');
+      const cutaway = await settledScene(canvas);
+      assert.ok(imageDifference(cutaway, scenes[1]) > 4, 'Lifting the road should reveal a different diagram');
+      await liftRoad.press('Enter');
+      assert.ok(imageDifference(await settledScene(canvas), scenes[1]) < 2, 'Lowering the road should restore the same stage');
       assert.equal(await buttons.evaluateAll(elements => elements.every(button =>
         button.clientHeight >= 44 && button.scrollWidth <= button.clientWidth)), true);
+      const slider = section.getByRole('slider', { name: 'Report journey' });
+      await slider.press('Home');
+      await slider.press('ArrowRight');
+      assert.equal(await slider.inputValue(), '1');
+      await slider.press('End');
+      await settledScene(canvas);
+      assert.equal(await slider.inputValue(), '300');
+      assert.match(await slider.getAttribute('aria-valuetext'), /100%, Back on the map/);
+      await canvas.scrollIntoViewIfNeeded();
+      const original = await settledScene(canvas);
+      const bounds = await canvas.boundingBox();
+      const start = { x: bounds.x + bounds.width * .25, y: bounds.y + bounds.height * .5 };
+      const end = { x: bounds.x + bounds.width * .52, y: start.y };
+      if (touch) {
+        const session = await page.context().newCDPSession(page);
+        await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] });
+        await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [end] });
+        await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        assert.ok(imageDifference(original, await settledScene(canvas)) > 2, 'touch drag should turn the city');
+        const beforeScroll = await page.evaluate(() => scrollY);
+        await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] });
+        for (const distance of [10, 30, 60, 90]) {
+          await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: start.x, y: start.y - distance }] });
+        }
+        await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await page.waitForFunction(before => scrollY > before + 10, beforeScroll);
+        await session.detach();
+      } else {
+        await page.mouse.move(start.x, start.y);
+        await page.mouse.down();
+        await page.mouse.move(end.x, end.y, { steps: 6 });
+        await page.mouse.up();
+      }
+      assert.ok(imageDifference(original, await settledScene(canvas)) > 2, layout + ' drag should turn the city');
+      await section.getByRole('button', { name: 'Reset view' }).press('Enter');
+      assert.ok(imageDifference(original, await settledScene(canvas)) < 1, layout + ' reset should restore the camera');
+      await section.getByRole('button', { name: 'Turn city left' }).press('Enter');
+      assert.ok(imageDifference(original, await settledScene(canvas)) > 2, layout + ' keyboard should turn the city');
+      await section.getByRole('button', { name: 'Turn city right' }).press('Enter');
+      assert.ok(imageDifference(original, await settledScene(canvas)) < 1);
+      assert.equal(await slider.inputValue(), '300');
+      await slider.scrollIntoViewIfNeeded();
+      const track = await slider.boundingBox();
+      const middle = { x: track.x + track.width * .5, y: track.y + track.height / 2 };
+      if (touch) await page.touchscreen.tap(middle.x, middle.y);
+      else await page.mouse.click(middle.x, middle.y);
+      await settledScene(canvas);
+      assert.ok(Math.abs(Number(await slider.inputValue()) - 150) <= 3, layout + ' slider should seek between stops');
       if (layout === 'desktop') {
         for (const i of [2, 1, 0, 1, 2, 3]) {
           await section.evaluate((element, index) => {

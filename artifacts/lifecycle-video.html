@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.8/dist/lenis.css">
   <link rel="stylesheet" href="../css/style.css?v=20261224-1">
-  <link rel="stylesheet" href="../css/traffic-report.css?v=2">
+  <link rel="stylesheet" href="../css/traffic-report.css?v=5">
 </head>
 <body id="top" data-page="artifact" data-root="../">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -84,6 +84,19 @@
         </div>
         <div class="traffic-view" hidden>
           <canvas aria-hidden="true"></canvas>
+          <div class="map-tools">
+            <span>Drag to rotate</span>
+            <div role="group" aria-label="City view">
+              <button type="button" data-turn="-1" aria-label="Turn city left">↶</button>
+              <button type="button" data-recenter>Reset view</button>
+              <button type="button" data-turn="1" aria-label="Turn city right">↷</button>
+              <button type="button" data-lift-road aria-expanded="false" aria-controls="cutaway-note">Lift road</button>
+            </div>
+          </div>
+          <p id="cutaway-note" class="cutaway-note" hidden>The upper layer shows the blocked lane. The lower layer follows its data through the selected stage.</p>
+          <label class="map-progress">Report journey
+            <input type="range" min="0" max="300" step="1" value="0" aria-valuetext="Ingest">
+          </label>
           <nav class="traffic-controls" aria-label="Traffic report stages">
             <button type="button" aria-pressed="true"><small>01</small>Ingest</button>
             <button type="button" aria-pressed="false"><small>02</small>Store</button>
@@ -181,7 +194,7 @@
     </div>
   </footer>
 
-  <script defer src="../js/traffic-report.js?v=3"></script>
+  <script defer src="../js/traffic-report.js?v=5"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.8/dist/lenis.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>

@@ -6,7 +6,8 @@
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  const buttons = [...view.querySelectorAll('button')];
+  const buttons = [...view.querySelectorAll('.traffic-controls button')];
+  const progressInput = view.querySelector('input[type="range"]');
   const articles = [...section.querySelectorAll('article')];
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const scrollMode = matchMedia('(min-width: 52rem) and (min-height: 40rem) and (hover: hover) and (prefers-reduced-motion: no-preference)');
@@ -49,6 +50,9 @@
     block(x, z, 6, 3, 1.4, color, { car: true });
   }
   car(-44, 4, brass);
+  car(-78, 4, glass);
+  block(-37, 4, 1, 5, 1.6, brass);
+  for (const z of [2.3, 4, 5.7]) block(-37, z, 1.05, .65, .6, ceramic, { base: 1.6 });
   car(-23, -4, ceramic);
   car(71, 4, stone);
   car(-70, 68, ceramic);
@@ -62,6 +66,15 @@
   let frame = 0;
   let visible = false;
   let previousTime = 0;
+  let turn = 0;
+  let turnTarget = 0;
+  let drag = null;
+  const liftButton = view.querySelector('[data-lift-road]');
+  let exploded = false;
+  let lift = 0;
+  let hazardHit = null;
+  let hazardLabel = null;
+  let shownProgress = -1;
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const mix = (a, b, t) => a + (b - a) * t;
   const between = (value, start, end) => clamp((value - start) / (end - start), 0, 1);
@@ -90,17 +103,17 @@
     const a = cameras[current];
     const b = cameras[Math.min(3, current + 1)];
     const t = smooth(position % 1);
-    const yaw = mix(a.yaw, b.yaw, t);
-    const pitch = mix(a.pitch, b.pitch, t);
-    const centerX = mix(a.x, b.x, t);
-    const centerZ = mix(a.z, b.z, t);
-    const scale = Math.min(width, height * 1.65) / mix(a.span, b.span, t);
+    const yaw = mix(a.yaw, b.yaw, t) + turn;
+    const pitch = mix(mix(a.pitch, b.pitch, t), .5, lift);
+    const centerX = mix(mix(a.x, b.x, t), hazard[0], lift);
+    const centerZ = mix(mix(a.z, b.z, t), hazard[1], lift);
+    const scale = Math.min(width, height * 1.65) / mix(mix(a.span, b.span, t), 86, lift);
     const cos = Math.cos(yaw), sin = Math.sin(yaw);
-    const rise = Math.sin(pitch), lift = Math.cos(pitch);
+    const rise = Math.sin(pitch), verticalScale = Math.cos(pitch);
     function project(x, z, y = 0) {
       const dx = x - centerX, dz = z - centerZ;
       return [width / 2 + (dx * cos - dz * sin) * scale,
-        height * .53 + ((dx * sin + dz * cos) * rise - y * lift) * scale];
+        height * .53 + ((dx * sin + dz * cos) * rise - y * verticalScale) * scale];
     }
     function path(points, color, weight = 0) {
       ctx.beginPath();
@@ -120,10 +133,57 @@
     }
     function solid(left, right, back, front, base, top, colors) {
       const roof = [project(left, back, top), project(right, back, top), project(right, front, top), project(left, front, top)];
-      path([roof[3], roof[2], project(right, front, base), project(left, front, base)], colors[2]);
-      path([roof[2], roof[1], project(right, back, base), project(right, front, base)], colors[1]);
+      const nearX = sin >= 0 ? right : left, nearZ = cos >= 0 ? front : back;
+      path([project(left, nearZ, top), project(right, nearZ, top), project(right, nearZ, base), project(left, nearZ, base)], colors[2]);
+      path([project(nearX, front, top), project(nearX, back, top), project(nearX, back, base), project(nearX, front, base)], colors[1]);
       path(roof, colors[0]);
     }
+    function drawCutaway() {
+      ctx.save();
+      ctx.globalAlpha = lift;
+      ctx.fillStyle = '#102e2b';
+      ctx.fillRect(0, 0, width, height);
+      const road = 12 * lift;
+      const data = -9 * lift;
+      const left = hazard[0] - 19, right = hazard[0] + 19;
+      const label = ([px, py], text) => {
+        ctx.font = '600 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        const w = ctx.measureText(text).width + 16;
+        const cx = clamp(px, w / 2 + 4, width - w / 2 - 4);
+        const cy = clamp(py, 14, height - 14);
+        ctx.fillStyle = '#112d29';
+        ctx.fillRect(cx - w / 2, cy - 10, w, 21);
+        ctx.fillStyle = '#fff1cd';
+        ctx.fillText(text, cx, cy + 5);
+      };
+      path([project(-40, 4, road), project(-40, 4, data)], '#ffd28a', 2);
+      solid(left, right, -3, 11, data - 1.4, data, glass);
+      for (const z of [0, 4, 8]) {
+        path([project(left + 3, z, data), project(-42, z, data), project(-39, 4, data), project(right - 3, 4, data)], '#356156', 1.5);
+      }
+      solid(left, right, -3, 11, road - 1.4, road, ['#44665f', '#253e39', '#314f49']);
+      for (let x = left + 2; x < right - 2; x += 7) {
+        path([project(x, 1, road), project(x + 3, 1, road)], '#e7efda', 2);
+      }
+      solid(-47, -41, 2.5, 5.5, road, road + 1.4, brass);
+      solid(-45.5, -42.5, 3, 5, road + 1.4, road + 2.4, glass);
+      solid(-37.5, -36.5, 1.5, 6.5, road, road + 2, brass);
+      label(project(-40, 4, road + 8), 'Blocked lane');
+      if (stage === 1) {
+        const source = project(-40, 4, data);
+        const ends = [[width * .29, height * .89], [width * .71, height * .89]];
+        ends.forEach(end => path([source, end], '#ffe2a4', 2));
+        label(ends[0], 'Redis session');
+        label(ends[1], 'Alert archive');
+      } else {
+        label(project(-40, 4, data), ['Queued report', '', 'Grouped incident', 'Map alert'][stage]);
+      }
+      ctx.restore();
+    }
+    if (lift === 1) { drawCutaway(); return; }
+    hazardHit = project(...hazard, 8);
+    hazardLabel = null;
     for (let i = -180; i <= 180; i += 12) {
       path([project(i, -180), project(i, 180)], '#22423d', .7);
       path([project(-180, i), project(180, i)], '#22423d', .7);
@@ -156,6 +216,10 @@
       + 3 * between(position, 1.08, 1.88) + 3 * between(position, 2.10, 2.85);
     const line = traceTo(route, end);
     const packet = line[line.length - 1];
+    if (position > 2.5) {
+      const approach = between(position, 2.5, 3);
+      path([project(-75, 4, .2), project(mix(-75, -49, approach), 4, .2)], '#84e9ff', Math.max(2, scale));
+    }
     const trace = line.map(([x, z]) => project(x, z, .15));
     ctx.lineJoin = 'round';
     path(trace, '#203e39', Math.max(4, scale * 1.9));
@@ -172,24 +236,25 @@
       path([[x,z], [x+o.w,z], [x+o.w+offset,z+offset], [x+o.w+offset,z+o.d+offset],
         [x+offset,z+o.d+offset], [x,z+o.d]].map(([u,v]) => project(u,v)), 'rgba(19,53,45,.16)');
     }
-    const depth = o => (o.x + o.w * .5) * sin + (o.z + o.d * .5) * cos;
+    const depth = o => o.x * sin + o.z * cos;
     const sorted = [...objects].sort((p, q) => depth(p) - depth(q) || (p.base || 0) - (q.base || 0));
     for (const o of sorted) {
       const { x, z, w, d, colors } = o;
       const base = o.base || 0, top = base + o.h;
       const left = x - w / 2, right = x + w / 2, back = z - d / 2, front = z + d / 2;
+      const nearX = sin >= 0 ? right : left, nearZ = cos >= 0 ? front : back;
       if (o.tree) {
         const tip = project(x, z, top + 3);
-        path([project(left,front,base),project(right,front,base),tip], colors[2]);
-        path([project(right,front,base),project(right,back,base),tip], colors[1]);
+        path([project(left,nearZ,base),project(right,nearZ,base),tip], colors[2]);
+        path([project(nearX,front,base),project(nearX,back,base),tip], colors[1]);
         continue;
       }
       solid(left, right, back, front, base, top, colors);
       if (o.windows) {
         for (let floor = 2; floor < o.h - 1; floor += 3.5) {
-          path([project(left + 1, front, floor), project(right - 1, front, floor)], '#466c64', Math.max(.6, scale * .55));
+          path([project(left + 1, nearZ, floor), project(right - 1, nearZ, floor)], '#466c64', Math.max(.6, scale * .55));
           for (let bay = back + 2; bay < front - 2; bay += 3.2) {
-            path([project(right, bay, floor), project(right, bay + 1.5, floor)], '#94b3a3', Math.max(.6, scale * .7));
+            path([project(nearX, bay, floor), project(nearX, bay + 1.5, floor)], '#94b3a3', Math.max(.6, scale * .7));
           }
         }
       }
@@ -231,9 +296,9 @@
     }
     const labels = [
       [[-42, 4, 3, 'Blocked lane'], [4, 4, 0, 'Event queue']],
-      [[23, -20, 8, 'Live session'], [36, -36, 5, 'Alert archive']],
+      [[23, -20, 8, 'Redis · live session'], [36, -36, 5, 'Alert archive']],
       [[30, 25, 8, 'Grouped incident']],
-      [[-40, 4, 8, 'Live map alert']],
+      [[-40, 4, 8, 'Blocked lane · map alert'], [-78, 4, 2, 'Next driver']],
     ];
     ctx.font = '600 12px system-ui, sans-serif';
     labels[stage].forEach(([x, z, y, label], i) => {
@@ -242,6 +307,7 @@
       const labelOffset = stage === 2 ? 58 : 0;
       const bx = clamp(px + labelOffset - boxWidth / 2, 5, width - boxWidth - 5);
       const by = clamp(i ? py + 28 : py - 58, 5, height - 29);
+      if (i === 0 && (stage === 0 || stage === 3)) hazardLabel = { bx, by, boxWidth };
       path([[px, py], [bx + boxWidth / 2, by + 12]], '#ffdc9b', 1.5);
       if (stage < 2) dot([x, z], y, 3.5, '#ffc773');
       ctx.fillStyle = '#102e2b';
@@ -249,10 +315,17 @@
       ctx.fillStyle = '#fff2ce';
       ctx.fillText(label, bx + 9, by + 16);
     });
+    if (lift > 0) drawCutaway();
   }
 
   function syncStage() {
     const next = Math.round(position);
+    const progress = Math.round(position * 100);
+    if (progress !== shownProgress || next !== stage) {
+      progressInput.value = String(progress);
+      progressInput.setAttribute('aria-valuetext', Math.round(position / 3 * 100) + '%, ' + articles[next].querySelector('h3').textContent);
+      shownProgress = progress;
+    }
     if (stage === next) return;
     stage = next;
     articles.forEach((article, i) => { article.hidden = i !== stage; });
@@ -264,9 +337,14 @@
     previousTime = time;
     position = motion.matches ? mix(position, target, 1 - Math.exp(-delta / 75)) : target;
     if (Math.abs(position - target) < .002) position = target;
+    turn = motion.matches ? mix(turn, turnTarget, 1 - Math.exp(-delta / 65)) : turnTarget;
+    if (Math.abs(turn - turnTarget) < .001) turn = turnTarget;
+    const requestedLift = Number(exploded);
+    lift = motion.matches ? mix(lift, requestedLift, 1 - Math.exp(-delta / 85)) : requestedLift;
+    if (Math.abs(lift - requestedLift) < .002) lift = requestedLift;
     syncStage();
     draw();
-    if (position !== target) schedule();
+    if (position !== target || turn !== turnTarget || lift !== requestedLift) schedule();
   }
   function schedule() {
     if (!frame && visible) frame = requestAnimationFrame(paint);
@@ -285,14 +363,66 @@
     }
     schedule();
   }
-  buttons.forEach((button, i) => button.addEventListener('click', () => {
+  function seek(value) {
     if (scrollMode.matches) {
       const { start, travel } = scrollRange();
-      window.scrollTo({ top: start + travel * i / 3, behavior: 'instant' });
+      window.scrollTo({ top: start + travel * value / 3, behavior: 'instant' });
     }
-    target = i;
+    target = value;
+    schedule();
+  }
+  buttons.forEach((button, i) => button.addEventListener('click', () => seek(i)));
+  function toggleRoad() {
+    exploded = !exploded;
+    liftButton.setAttribute('aria-expanded', String(exploded));
+    liftButton.textContent = exploded ? 'Lower road' : 'Lift road';
+    view.querySelector('.cutaway-note').hidden = !exploded;
+    schedule();
+  }
+  liftButton.addEventListener('click', toggleRoad);
+  progressInput.addEventListener('input', () => {
+    position = progressInput.valueAsNumber / 100;
+    seek(position);
+  });
+  view.querySelectorAll('[data-turn]').forEach(button => button.addEventListener('click', () => {
+    turnTarget += Number(button.dataset.turn) * Math.PI / 6;
     schedule();
   }));
+  view.querySelector('[data-recenter]').addEventListener('click', () => {
+    turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+    turnTarget = 0;
+    schedule();
+  });
+  canvas.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, angle: turn };
+    turnTarget = turn;
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x;
+    if (!canvas.classList.contains('is-turning')) {
+      if (Math.abs(dx) < 5 || Math.abs(dx) < Math.abs(event.clientY - drag.y)) return;
+      canvas.classList.add('is-turning');
+    }
+    turn = turnTarget = drag.angle + dx * Math.PI * 2 / canvas.clientWidth;
+    schedule();
+  });
+  canvas.addEventListener('pointerup', event => {
+    if (!drag || drag.id !== event.pointerId || exploded || !hazardHit || canvas.classList.contains('is-turning')) return;
+    const bounds = canvas.getBoundingClientRect();
+    const x = event.clientX - bounds.left, y = event.clientY - bounds.top;
+    const onLabel = hazardLabel && x >= hazardLabel.bx && x <= hazardLabel.bx + hazardLabel.boxWidth &&
+      y >= hazardLabel.by && y <= hazardLabel.by + 24;
+    if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 6 &&
+        (onLabel || Math.hypot(x - hazardHit[0], y - hazardHit[1]) < 24)) toggleRoad();
+  });
+  canvas.addEventListener('lostpointercapture', event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    drag = null;
+    canvas.classList.remove('is-turning');
+  });
   view.hidden = false;
   section.classList.add('is-ready');
   syncStage();
