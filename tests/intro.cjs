@@ -51,12 +51,39 @@ async function run() {
         await page.keyboard.press('ArrowRight');
         await page.waitForTimeout(400);
         assert.ok(first !== await snapshot(), 'arrow key rotates the monogram');
+        await page.waitForFunction(() => {
+          const [exit] = document.querySelector('#portfolio-intro').getAnimations();
+          if (!exit) return false;
+          exit.pause();
+          return true;
+        });
+        assert.equal(await page.locator('.deck-stack').evaluate(el => el.getAnimations({ subtree: true }).length), 2);
         await page.keyboard.press('Escape');
         await intro.waitFor({ state: 'hidden', timeout: 800 });
         await page.reload();
         assert.equal(await intro.isVisible(), false);
         await page.locator('[data-next]').click();
-        assert.ok(await page.locator('[data-title="Waze"]:not([inert])').isVisible());
+        const active = page.locator('.deck-card:not([inert])');
+        assert.equal(await active.getAttribute('data-title'), 'Waze');
+        const initial = await active.evaluate(el => {
+          const [motion] = el.getAnimations();
+          motion.pause();
+          motion.currentTime = 100;
+          return new DOMMatrix(getComputedStyle(el).transform).m41;
+        });
+        const box = await page.locator('.deck-stack').boundingBox();
+        const x = box.x + box.width / 2, y = box.y + box.height / 2;
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x - 70, y);
+        const held = await active.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m41);
+        assert.ok(Math.abs(held - initial + 62) < 2, 'card follows second grab');
+        await page.mouse.move(x + 85, y);
+        await page.mouse.up();
+        assert.equal(await active.getAttribute('data-title'), 'Profile');
+        await page.locator('[data-next]').press('ArrowRight');
+        assert.equal(await active.getAttribute('data-title'), 'Waze');
+        assert.equal(await active.evaluate(el => el.getAnimations().length), 0);
       }
       assert.deepEqual(errors, []);
       await page.close();

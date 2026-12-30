@@ -392,9 +392,9 @@
     const next = controls.querySelector('[data-next]');
     const prev = controls.querySelector('[data-prev]');
     let current = 0;
-    let startX = null;
-    let startY = 0;
-    let startedAt = 0;
+    let drag = null;
+    const timing = { duration: 240, easing: 'cubic-bezier(.23, 1, .32, 1)' };
+    const neighbour = step => cards[(current + step + cards.length) % cards.length];
 
     const wazeCard = deck.querySelector('[data-title="Waze"]');
     wazeCard?.querySelector('a')?.addEventListener('click', (event) => {
@@ -405,17 +405,19 @@
       } catch {}
     });
 
-    const turn = (step) => {
+    const turn = (step, animate = true) => {
       const outgoing = cards[current];
       const from = getComputedStyle(outgoing).transform;
-      outgoing.style.transform = '';
-      startX = null;
-      if (outgoing.contains(document.activeElement)) (step > 0 ? next : prev).focus({ preventScroll: true });
+      drag = null;
+      if (step && outgoing.contains(document.activeElement)) (step > 0 ? next : prev).focus({ preventScroll: true });
       current = (current + step + cards.length) % cards.length;
       const active = cards[current];
-      const incomingPose = active.getAnimations().length ? getComputedStyle(active).transform : null;
+      const incomingPose = active.style.transform || active.getAnimations().length ? getComputedStyle(active).transform : null;
       cards.forEach((card, index) => {
         card.getAnimations().forEach((animation) => animation.cancel());
+        card.style.transform = '';
+        card.style.visibility = '';
+        card.style.zIndex = '';
         card.inert = card !== active;
         card.dataset.depth = (index - current + cards.length) % cards.length;
       });
@@ -423,64 +425,102 @@
       const nextTitle = cards[(current + 1) % cards.length].dataset.title;
       next.querySelector('.deck-next-title').textContent = nextTitle;
       next.setAttribute('aria-label', `Next card, ${nextTitle}`);
-      if (reducedQuery.matches) return;
-
-      const timing = { duration: 440, easing: 'cubic-bezier(.22, .72, .18, 1)' };
-      if (!step) {
-        cards.slice(1, 3).forEach((card) => card.animate([{ transform: 'none' }, {}], timing));
-        return;
-      }
+      if (!step || !animate || reducedQuery.matches) return;
       outgoing.animate([
         { transform: from, opacity: 1, visibility: 'visible', zIndex: 1 },
         { transform: `perspective(850px) translateX(${-step * 29}%) rotateY(${step * 58}deg) rotateZ(${-step * 7}deg)`,
           opacity: 0, visibility: 'visible', zIndex: 1 }
-      ], { ...timing, duration: 310 });
+      ], timing);
       active.animate([
         { transform: incomingPose || `perspective(850px) translateX(${step * 7}%) rotateY(${-step * 14}deg) rotateZ(${step * 5}deg) scale(.94)` },
         { transform: 'none' }
       ], timing);
     };
 
-    prev.addEventListener('click', () => turn(-1));
-    next.addEventListener('click', () => turn(1));
+    prev.addEventListener('click', event => turn(-1, event.detail > 0));
+    next.addEventListener('click', event => turn(1, event.detail > 0));
     deck.addEventListener('keydown', (event) => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
-        turn(event.key === 'ArrowLeft' ? -1 : 1);
+        turn(event.key === 'ArrowLeft' ? -1 : 1, false);
       }
     });
-    stack.addEventListener('pointerdown', (event) => {
+    function clearPreview() {
+      if (!drag?.preview) return;
+      const card = drag.preview;
+      card.style.transform = '';
+      card.style.visibility = '';
+      card.style.zIndex = '';
+      drag.preview = null;
+    }
+
+    stack.addEventListener('pointerdown', event => {
       if (!event.isPrimary || event.button !== 0 || event.target.closest('a')) return;
       stack.setPointerCapture(event.pointerId);
-      startX = event.clientX;
-      startY = event.clientY;
-      startedAt = event.timeStamp;
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, start: event.timeStamp };
     });
-    stack.addEventListener('pointermove', (event) => {
-      if (startX === null || !event.isPrimary || reducedQuery.matches) return;
-      const delta = event.clientX - startX;
-      if (Math.abs(delta) < Math.abs(event.clientY - startY)) return;
+    stack.addEventListener('pointermove', event => {
+      if (drag?.id !== event.pointerId || reducedQuery.matches) return;
+      const dx = event.clientX - drag.x;
+      const active = cards[current];
+      if (!drag.pose) {
+        if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(event.clientY - drag.y)) return;
+        drag.width = stack.offsetWidth;
+        drag.pose = getComputedStyle(active).transform;
+        active.getAnimations().forEach(animation => animation.cancel());
+      }
+      const delta = Math.sign(dx) * Math.max(0, Math.abs(dx) - 8);
       const tilt = Math.max(-24, Math.min(24, -delta / 6));
-      cards[current].style.transform = `perspective(850px) translateX(${delta}px) rotateY(${tilt}deg)`;
+      const base = drag.pose === 'none' ? '' : drag.pose;
+      active.style.transform = `translateX(${delta}px) ${base} perspective(850px) rotateY(${tilt}deg)`;
+      const direction = delta < 0 ? 1 : -1;
+      const preview = neighbour(direction);
+      if (drag.preview !== preview) {
+        clearPreview();
+        drag.preview = preview;
+        preview.getAnimations().forEach(animation => animation.cancel());
+        preview.style.visibility = 'visible';
+        preview.style.zIndex = '-1';
+      }
+      const remaining = 1 - Math.min(1, Math.abs(delta) / (.4 * drag.width));
+      const angle = direction * 5 * remaining;
+      preview.style.transform = `translate(${angle}%, ${-remaining}%) rotate(${angle}deg)`;
     });
-    stack.addEventListener('lostpointercapture', (event) => {
-      if (startX === null || !event.isPrimary) return;
+    stack.addEventListener('lostpointercapture', event => {
+      if (drag?.id !== event.pointerId) return;
       const card = cards[current];
       const from = card.style.transform;
+      const preview = drag.preview;
+      const peek = preview?.style.transform;
+      clearPreview();
+      drag = null;
       card.style.transform = '';
-      if (from && !reducedQuery.matches) card.animate([{ transform: from }, { transform: 'none' }], { duration: 180, easing: 'ease-out' });
-      startX = null;
+      if (!from || reducedQuery.matches) return;
+      const reset = { ...timing, duration: 180 };
+      card.animate([{ transform: from }, { transform: 'none' }], reset);
+      if (peek) preview.animate([{ transform: peek }, {}], reset);
     });
-    stack.addEventListener('pointerup', (event) => {
-      if (startX === null || !event.isPrimary) return;
-      const delta = event.clientX - startX;
+    stack.addEventListener('pointerup', event => {
+      if (drag?.id !== event.pointerId) return;
+      const delta = event.clientX - drag.x;
       const distance = Math.abs(delta);
-      const speed = distance / Math.max(1, event.timeStamp - startedAt);
-      if (distance > Math.abs(event.clientY - startY) && (distance > 40 || (distance > 14 && speed > .45))) turn(delta < 0 ? 1 : -1);
+      const speed = distance / Math.max(1, event.timeStamp - drag.start);
+      if (distance > Math.abs(event.clientY - drag.y) && (distance > 40 || (distance > 14 && speed > .45))) {
+        turn(delta < 0 ? 1 : -1);
+      }
     });
     controls.hidden = false;
     turn(0);
+    const intro = document.querySelector('#portfolio-intro[open]');
+    if (intro) {
+      const fan = () => {
+        if (reducedQuery.matches) return;
+        cards.slice(1, 3).forEach(card => card.animate([{ transform: 'none' }, {}], timing));
+      };
+      intro.addEventListener('intro-exit', fan, { once: true });
+      intro.addEventListener('close', () => intro.removeEventListener('intro-exit', fan), { once: true });
+    }
   }
 
   /* ---------- 4. Full-Width Interactive Lifecycle Schematic ---------- */

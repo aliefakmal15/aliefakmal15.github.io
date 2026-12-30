@@ -150,10 +150,13 @@
   }
 
   function finish(automatic = false) {
-    if (!dialog.open || exit) return;
+    if (!dialog.open) return;
+    if (exit) return close();
+    clearTimeout(timer);
     if (motion.matches || !dialog.animate) return close();
+    if (automatic) dialog.dispatchEvent(new Event('intro-exit'));
     exit = dialog.animate([{ opacity: 1 }, { opacity: 0 }], {
-      duration: automatic ? 430 : 190, easing: 'ease-in', fill: 'forwards',
+      duration: automatic ? 430 : 150, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'forwards',
     });
     exit.onfinish = close;
     if (!frame) frame = requestAnimationFrame(draw);
@@ -176,7 +179,8 @@
   }
 
   canvas.addEventListener('pointerdown', event => {
-    if (event.button !== 0 || drag || exit) return;
+    if (event.button !== 0 || drag) return;
+    if (exit) return close();
     event.preventDefault();
     canvas.setPointerCapture(event.pointerId);
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY, yaw: targetYaw, pitch: targetPitch, moved: false };
