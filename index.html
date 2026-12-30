@@ -21,10 +21,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.8/dist/lenis.css">
-  <link rel="stylesheet" href="css/style.css?v=project-preview-1">
+  <link rel="stylesheet" href="css/style.css?v=monogram-2">
+  <script defer src="js/intro.js"></script>
 </head>
 <body id="top" data-page="home" data-root="">
   <a class="skip-link" href="#main">Skip to content</a>
+
+  <dialog id="portfolio-intro" aria-labelledby="intro-name" aria-description="Use the arrow keys to rotate. Press Escape to close." data-lenis-prevent>
+    <canvas role="img" aria-label="Alief Akmal’s initials built from 3D data blocks"></canvas>
+    <div class="intro-caption">
+      <p id="intro-name">Alief Akmal</p>
+    </div>
+  </dialog>
 
   <header class="site-header site-header--home">
     <div class="container">
@@ -145,6 +153,10 @@
               <a class="text-link" href="#journey">My learning journey</a>
             </div>
             <div class="plate-links">
+              <button type="button" class="text-link intro-replay" aria-haspopup="dialog" hidden>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.64 7M3 4v7h7"/></svg>
+                Replay intro
+              </button>
               <a class="text-link" href="https://github.com/aliefakmal15" rel="noopener" target="_blank"><span>GitHub</span><i data-lucide="external-link" aria-hidden="true"></i></a>
               <a class="text-link" href="https://www.linkedin.com/in/muhammad-alief-akmal-shah-bin-mahzan/" rel="noopener" target="_blank"><span>LinkedIn</span><i data-lucide="external-link" aria-hidden="true"></i></a>
             </div>
