@@ -86,6 +86,34 @@ async function run() {
         await page.locator('[data-next]').press('ArrowRight');
         assert.equal(await active.getAttribute('data-title'), 'Waze');
         assert.equal(await active.evaluate(el => el.getAnimations().length), 0);
+        for (const [title, hash] of [['Waze', '#traffic-report'], ['Skilytics', '#skilytics'], ['Industry talks', '#talk-1']]) {
+          const link = active.locator('a');
+          await link.scrollIntoViewIfNeeded();
+          const savedY = await page.evaluate(() => scrollY);
+          await link.press('Enter');
+          await page.waitForURL(url => url.hash === hash);
+          if (hash === '#skilytics') {
+            const sample = page.locator('.skill-sample');
+            const inputs = sample.locator('input');
+            await inputs.nth(2).press('Space');
+            const slots = sample.locator('.sample-meter i');
+            assert.equal(await slots.nth(2).getAttribute('class'), 'matched');
+            assert.equal(await slots.nth(2).evaluate(el => getComputedStyle(el, '::after').transitionDuration), '0.16s');
+            assert.match(await sample.locator('output').innerText(), /^1 of 3.*SQL/);
+            await inputs.first().check();
+            assert.match(await sample.locator('output').innerText(), /^2 of 3.*Power BI/);
+            await inputs.nth(1).check();
+            assert.match(await sample.locator('output').innerText(), /^3 of 3.*dashboard/);
+            await inputs.nth(2).uncheck();
+            assert.match(await sample.locator('output').innerText(), /^2 of 3.*Python/);
+          }
+          await page.goBack();
+          await page.waitForURL(home);
+          await page.waitForFunction(y => Math.abs(scrollY - y) < 2, savedY, { timeout: 1500 });
+          assert.equal(await active.getAttribute('data-title'), title);
+          assert.equal(await intro.isVisible(), false);
+          await page.locator('[data-next]').press('ArrowRight');
+        }
       }
       assert.deepEqual(errors, []);
       await page.close();

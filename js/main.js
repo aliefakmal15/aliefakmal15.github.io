@@ -402,12 +402,23 @@
     const timing = { duration: 240, easing: 'cubic-bezier(.23, 1, .32, 1)' };
     const neighbour = step => cards[(current + step + cards.length) % cards.length];
 
-    const wazeCard = deck.querySelector('[data-title="Waze"]');
-    wazeCard?.querySelector('a')?.addEventListener('click', (event) => {
-      if (reducedQuery.matches || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const { left, top, width, height } = wazeCard.getBoundingClientRect();
+    stack.addEventListener('click', event => {
+      const link = event.target.closest('a');
+      if (!link || link.target || event.defaultPrevented || event.button !== 0 ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const card = cards[current];
+      const project = card.dataset.title;
       try {
-        sessionStorage.setItem('traffic-card-entry', JSON.stringify({ left, top, width, height, time: Date.now() }));
+        history.replaceState({ ...history.state, project, deckY: window.scrollY, keyboard: event.detail === 0 }, '');
+      } catch {}
+      if (reducedQuery.matches) return;
+      const poster = card.querySelector('.thumb-poster');
+      if (!poster && project !== 'Waze') return;
+      const { left, top, width, height } = (poster || card).getBoundingClientRect();
+      if (!width || !height || top + height <= 0 || top >= innerHeight || left + width <= 0 || left >= innerWidth) return;
+      const key = poster ? 'talk-card-entry' : 'traffic-card-entry';
+      try {
+        sessionStorage.setItem(key, JSON.stringify({ left, top, width, height, time: Date.now() }));
       } catch {}
     });
 
@@ -520,6 +531,25 @@
     });
     controls.hidden = false;
     turn(0);
+    function restoreCard(event) {
+      const state = history.state;
+      const index = cards.findIndex(card => card.dataset.title === state?.project);
+      if (index < 0) return;
+      if (index !== current) turn(index - current, false);
+      if (event.type === 'pageshow' && !event.persisted && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') return;
+      if (Number.isFinite(state.deckY)) {
+        requestAnimationFrame(() => {
+          if (history.state?.project !== state.project) return;
+          if (lenis) lenis.scrollTo(state.deckY, { immediate: true, force: true });
+          else window.scrollTo({ top: state.deckY, behavior: 'instant' });
+        });
+      }
+      if (state.keyboard && (document.activeElement === body || document.activeElement.closest('#skilytics'))) {
+        cards[index].querySelector('a')?.focus({ preventScroll: true });
+      }
+    }
+    window.addEventListener('pageshow', restoreCard);
+    window.addEventListener('popstate', restoreCard);
     const intro = document.querySelector('#portfolio-intro[open]');
     if (intro) {
       const fan = () => {
@@ -529,6 +559,31 @@
       intro.addEventListener('intro-exit', fan, { once: true });
       intro.addEventListener('close', () => intro.removeEventListener('intro-exit', fan), { once: true });
     }
+  }
+
+  const talkPoster = document.querySelector('#talk-1 .poster-fold summary');
+  if (talkPoster) {
+    window.addEventListener('pageshow', event => {
+      let source;
+      try {
+        source = JSON.parse(sessionStorage.getItem('talk-card-entry'));
+        sessionStorage.removeItem('talk-card-entry');
+      } catch { return; }
+      if (event.persisted || reducedQuery.matches || location.hash !== '#talk-1' || !source ||
+          ![source.left, source.top, source.width, source.height, source.time].every(Number.isFinite) ||
+          source.width <= 0 || source.height <= 0 || Date.now() - source.time > 8000) return;
+      requestAnimationFrame(() => {
+        const rect = talkPoster.getBoundingClientRect();
+        if (!rect.width || !rect.height || rect.bottom <= 0 || rect.top >= innerHeight) return;
+        const x = source.left - rect.left + (source.width - rect.width) / 2;
+        const y = source.top - rect.top + (source.height - rect.height) / 2;
+        const scale = Math.min(source.width / rect.width, source.height / rect.height);
+        talkPoster.animate([
+          { transform: `translate(${x}px, ${y}px) scale(${scale})` },
+          { transform: 'none' },
+        ], { duration: 240, easing: 'cubic-bezier(.23, 1, .32, 1)' });
+      });
+    }, { once: true });
   }
 
   /* ---------- 4. Full-Width Interactive Lifecycle Schematic ---------- */
@@ -1866,7 +1921,7 @@
       if (lenis && typeof lenis.scrollTo === 'function') {
         lenis.scrollTo(destY, { immediate: true, force: true });
       } else {
-        window.scrollTo({ top: destY, behavior: 'auto' });
+        window.scrollTo({ top: destY, behavior: 'instant' });
       }
       syncArtifactSectionExternal(hashTarget.id);
     }
