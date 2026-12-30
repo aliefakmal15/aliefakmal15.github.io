@@ -1474,12 +1474,6 @@ button:disabled, [aria-disabled="true"] {
   white-space: normal;
 }
 
-.intro-replay {
-  background: none;
-  border: 0;
-  font-family: inherit;
-}
-
 html:has(#portfolio-intro[open]) {
   overflow: hidden;
 }
@@ -1539,7 +1533,7 @@ html:has(#portfolio-intro[open]) {
 }
 
 @media print {
-  #portfolio-intro, .intro-replay { display: none !important; }
+  #portfolio-intro { display: none !important; }
 }
 
 /* ---------- Section A2: Full-Width Interactive Lifecycle Schematic ---------- */

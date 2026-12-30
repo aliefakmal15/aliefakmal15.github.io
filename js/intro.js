@@ -7,7 +7,6 @@
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  const replay = document.querySelector('.intro-replay');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const blocks = [];
   const letter = [
@@ -234,8 +233,6 @@
     event.preventDefault();
     finish();
   });
-  replay.addEventListener('click', open);
-  replay.hidden = false;
   window.addEventListener('pagehide', close);
   window.addEventListener('beforeprint', close);
   motion.addEventListener('change', close);
